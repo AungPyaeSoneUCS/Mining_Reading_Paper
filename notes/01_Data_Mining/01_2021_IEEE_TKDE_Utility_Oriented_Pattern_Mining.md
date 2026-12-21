@@ -1,71 +1,126 @@
 # A Survey of Utility-Oriented Pattern Mining
 
+> [Back to Master README](../../README.md) | [Open Original PDF](../../papers/01_Data_Mining/01_2021_IEEE_TKDE_Utility_Oriented_Pattern_Mining.pdf)
+
 - **Authors:** Wensheng Gan, Jerry Chun-Wei Lin, Philippe Fournier-Viger, Han-Chieh Chao, Vincent S. Tseng, Philip S. Yu
-- **Venue & Year:** IEEE Transactions on Knowledge and Data Engineering; 2021 (survey manuscript arXiv 2019; journal publication year as given in the collection filename)
-- **Category:** Data Mining — utility-oriented pattern mining and high-utility itemset mining
-- **Source PDF:** `papers/01_Data_Mining/01_2021_IEEE_TKDE_Utility_Oriented_Pattern_Mining.pdf`
+- **Publisher & Venue:** IEEE — IEEE Transactions on Knowledge and Data Engineering (TKDE), 2021 (accepted 2019; the PDF is an arXiv preprint)
+- **Subject:** Data Mining — Utility-Oriented Pattern Mining (High-Utility Itemset, Sequence, and Episode Mining)
+- **Category:** Data Mining
+- **Paper Type:** Survey
+- **Pattern Used / Mined:** High-utility itemsets, association rules, sequences, episodes, quantitative patterns, and concise (closed/maximal) utility patterns
+- **Primary Method(s) Used:** Utility-oriented pattern mining taxonomy: Apriori/TWU two-phase mining, tree-based pattern growth, database projection, and utility-list/data-format one-phase mining
 
-## 1. The Big Picture (Plain-English Intuition)
+---
 
-Imagine that a store sells a frequently bought $1 item and also a rarely bought $100 item. Traditional frequent-pattern mining correctly notices the $1 item because it appears often, but that frequency is not the same as business value. This paper surveys a different kind of pattern mining: utility-oriented pattern mining, or UPM, which searches for patterns that are both statistically meaningful and economically useful. A useful pattern is defined from user preference, such as profit, cost, quantity, risk, or satisfaction, rather than from co-occurrence frequency alone. The survey organizes more than a decade of algorithms into families and explains how the field moved from loose, candidate-heavy methods to compact, efficient one-phase methods.
+## 1. Learning Outcomes
+After studying this paper, you will be able to:
+- [ ] Distinguish utility-oriented pattern mining (UPM) from frequent, weighted-frequent, and sequential pattern mining.
+- [ ] Explain why exact utility does not satisfy downward closure and how TWU, TWDC, and remaining utility make pruning safe.
+- [ ] Compare Apriori-based, tree-based, projection-based, and utility-list/data-format UPM algorithms.
+- [ ] Identify advanced UPM settings such as average utility, dynamic or stream data, sequential/episode patterns, big data, and privacy.
 
-## 2. What Is the Problem?
+## 2. Subject Overview & The Big Picture
+- **Subject Scope:** UPM sits inside pattern mining and knowledge discovery, extending frequent-itemset, association-rule, sequence, and episode mining from frequency to user-defined value. It connects to databases and data structures, algorithm design, economics and utility theory, stream and big-data processing, privacy, and domain applications such as retail, web analytics, finance, and biomedicine.
 
-- **Core Research Problem:** How can we discover itemsets, rules, sequences, or episodes that provide high utility under a user-defined threshold, even when they are not frequent or high-support patterns?
-- **Why Older / Traditional Methods Fail:** Frequent-pattern mining treats every occurrence and every item as equally important. It usually ignores both internal utility, such as quantity purchased, and external utility, such as unit profit or risk. Weighted approaches account for unit importance but often ignore quantity, while sequential or episode methods focus on order and support rather than profitability. Utility is neither monotonic nor anti-monotonic: a pattern can be low utility while one of its extensions has high utility, so ordinary Apriori pruning can discard valid results.
-- **Why It Matters:** UPM can identify patterns with real business impact, such as highly profitable customer combinations, costly unusual events, useful web traversals, valuable mobile behaviors, or gene regulation patterns. A mining system that uses value rather than frequency can therefore help managers, engineers, and researchers act on patterns that frequency-only methods would overlook.
+- **Plain-English Intuition:** Pattern mining usually asks which items appear together often, but frequency is not the same as business or scientific value. A cheap item may appear in thousands of baskets while a rare product or risky event contributes far more profit or cost. Utility-oriented pattern mining replaces support with a user-defined utility that combines an item's unit value with how much of it occurs. This survey organizes fifteen years of UPM research into algorithmic families and explains how the field moved from candidate-heavy two-phase mining to compact, one-phase methods.
 
-## 3. How Does the Paper Solve It?
+## 3. What Is the Problem?
+- **Core Research Problem:** How can we discover itemsets, rules, sequences, or episodes whose total utility meets a user-specified threshold, when utility combines internal utility from the data with external utility from user preferences?
+- **Why Traditional / Earlier Approaches Fail:** Frequent pattern mining treats all items and transactions as equally important and ignores quantity and profit. Weighted frequent pattern mining includes unit weights but still ignores purchased quantities, so it cannot capture profit, cost, or risk accurately. Unlike support, exact utility is neither monotonic nor anti-monotonic: a low-utility pattern may have a high-utility extension, so ordinary Apriori downward-closure pruning can discard valid patterns.
+- **Why It Matters:** UPM supports market-basket and cross-marketing analysis, e-commerce and finance, web click-stream analysis, mobile commerce, smart-transport and IoT streams, and biomedical applications such as gene expression analysis. It lets analysts prioritize patterns that are actually useful rather than merely frequent.
 
-- **Core Idea / Framework:** UPM defines utility as a combination of the database's internal utility and a user-defined external utility. For a transaction, internal utility is typically quantity, while external utility is unit profit or another preference. The utility of an itemset in a transaction is quantity times unit profit; its total utility is the sum across all transactions containing it. The paper classifies UPM tasks into high-utility itemset mining, association-rule mining, sequential-pattern mining, sequential-rule mining, and episode mining.
+## 4. Data Usage & Data Quality Analysis
+### Data Usage Explanation
+- **Data Types & Sources:** The main input is a transactional or sequence database where each transaction or event records item occurrences. UPM also handles quantitative, uncertain, dynamic, stream, and big-data sources, plus sequence and episode data. The survey discusses real datasets such as `foodmart`, `yoochoose-buys`, and `UK-online`; semi-authentic datasets built from `chess`, `retail`, `kosarak`, `mushroom`, `accidents`, and `BMSPOS2` with synthetic utility values; and synthetic IBM Quest generators such as `T10I4D100K` and `T40I10D100K`.
 
-- **Step-by-Step Breakdown:**
-  1. **Specify the pattern type and utility measure.** The user decides whether the desired patterns are itemsets, rules, sequences, episodes, or another structure, and chooses utility parameters such as profit or risk.
-  2. **Calculate local and global utility information.** Internal utility comes from quantities or occurrence information in the data. External utility comes from a user-defined table of unit values. The combination produces the pattern's measured value.
-  3. **Search the pattern space with an upper bound.** Since exact utility is neither monotonic nor anti-monotonic, algorithms use upper bounds such as transaction-weighted utility (TWU) or remaining utility to prune candidates safely.
-  4. **Generate or refine candidates.** Apriori-based methods build candidates level by level; tree-based methods grow patterns from compressed trees; projection methods recursively mine smaller projected databases; vertical or horizontal list-based methods store utility information and discover high-utility patterns in one phase.
-  5. **Verify exact utility and return final patterns.** Candidate patterns satisfying an upper-bound condition are checked against the database or utility structures to ensure that their exact utilities meet the minimum threshold.
+- **Data Representation & Input Format:** Each transaction `Tq` stores items and their internal utility, typically quantity `q(i, Tq)`. A separate external-utility table gives a unit value such as profit or risk `pr(i)`. A pattern's utility is the sum over containing transactions of quantity times unit profit. In algorithmic implementations the database is represented as transaction lists, compressed prefix/utility trees, projected databases, or utility/remaining-utility lists for one-phase methods.
 
-- **Why This Solution Works:** TWU and remaining utility preserve the patterns that might be high utility even though individual utility is not anti-monotonic. Compact structures reduce repeated database scans and candidate storage. Pattern growth, projection, and utility-list methods avoid the main weakness of Apriori-style generation by reducing or eliminating candidate creation and test cycles.
+- **How Data Is Used in the Pipeline:** The user defines the pattern type, external-utility values, and minimum utility threshold (`minutil`). The miner searches for patterns whose utility meets the threshold, using upper bounds to prune safely and exact-utility checks or direct utility-list computation to produce results. This is an unsupervised pattern-discovery task rather than a supervised train/test prediction task. The survey reviews algorithms and reports benchmark dataset families and software (UP-Miner, SPMF); it does not present a new unified empirical comparison.
 
-- **Key Comparison Table:**
+### Data Quality Considerations
+- **Key Data Quality Issues Addressed:** UPM must handle heterogeneous item semantics (unit profit, risk, cost, quantity), uncertain or missing purchase information in uncertain databases, noisy real-world records such as the noise values in `UK-online`, and changing databases where transactions are inserted or removed. Large, dense, high-dimensional, or long-transaction data cause computational blowup; stream and big-data settings add volume, velocity, and privacy concerns. Classic frequency thresholds also lose valuable rare items, which is a quality problem for decision usefulness rather than data cleanliness.
 
-| Method or family | Core idea | Strengths | Limitations |
+- **How the Paper Handles Data Quality:** The survey organizes methods that define utility explicitly through internal and external utility, use expected or potential utility for uncertain data, maintain results incrementally for dynamic/stream databases, and use concise closed or maximal representations to reduce noisy redundancy in output. It also reviews big-data, parallel, constraint-based, and privacy-preserving UPM. It does not prescribe one universal cleaning recipe; quality depends on domain-chosen utility values, thresholds, and algorithm-specific handling of uncertainty and scale.
+
+## 5. Pattern Used & Method Selection (What & Why)
+### Which Pattern Is Used / Mined
+- **Target Pattern:** The central pattern is a high-utility itemset (HUI): a set of items whose total utility reaches `minutil`. The survey also covers high-utility association rules, sequences, episodes, quantitative itemsets/rules, high-average-utility patterns, high-utility-occupancy patterns, and concise closed/maximal utility patterns.
+
+- **Why This Pattern Matters:** Frequency alone treats a cheap frequently bought item the same as a rare high-profit item. Utility patterns reveal combinations that matter economically or scientifically—profitable cross-sell bundles, costly risky events, valuable click sequences, or meaningful gene interactions—even when they are infrequent. Concise and average-utility variants further reduce redundancy and length bias.
+
+### Which Method(s) Are Used & Why
+- **Core Method / Architecture / Taxonomy:** The survey classifies high-utility itemset mining into Apriori-based approaches, tree-based pattern-growth approaches, projection-based approaches, and vertical-/horizontal-data-format approaches. Advanced chapters cover high average utility, dynamic databases, concise representations, quantitative rules, sequential patterns, episodes, big data, streams, constraints, and privacy.
+
+- **Why This Method Was Chosen:** Exact utility lacks an Apriori-style downward-closure property, so algorithms need a safe upper bound such as transaction-weighted utility (TWU) or remaining utility. Tree, projection, and utility-list representations are chosen to avoid repeated database scans and candidate explosion; utility-list methods carry utility and remaining-utility information so they can discover exact HUIs in one phase. The taxonomy aligns each algorithmic family with its bottleneck—candidate generation, scan count, or memory—and makes clear why efficient data structures matter more than raw support counting.
+
+- **Step-by-Step How the Paper Solves It:**
+  1. **Define the utility model.** Choose the pattern type and the internal/external utility function, usually quantity multiplied by unit profit or another user preference, summed over all transactions containing the pattern.
+  2. **Choose a minimum utility threshold.** Set `minutil` (or an equivalent threshold for average utility, utility occupancy, and related measures).
+  3. **Establish a safe upper bound.** Because exact utility has no downward-closure property, use TWU and the transaction-weighted downward closure (TWDC) property to decide which candidates can still become high utility.
+  4. **Search the pattern space.** Apriori/TWU methods generate candidates level by level. Tree-based methods grow patterns from compressed utility trees. Projection methods recursively mine smaller projected databases. Utility-list or vertical/horizontal data-format methods store utility and remaining-utility information and mine in one phase.
+  5. **Validate exact utility.** Two-phase methods verify whether candidates meet `minutil`; one-phase utility-list methods calculate exact utility directly and prune using remaining utility.
+  6. **Extend to advanced settings.** Adapt the foundation to high average utility itemsets, dynamic or stream databases, closed/maximal representations, quantitative itemsets/rules, high-utility sequences and episodes, big-data systems, and privacy-preserving mining.
+
+## 6. Research Trend Show (Evolution & Trade-offs)
+```mermaid
+flowchart LR
+    A["Stage 1: Classical FPM<br/>(Apriori / FP-Growth; support-based)"] --> B["Stage 2: Weighted and early UPM<br/>(WFPM, OOApriori, Two-Phase, TWU)"]
+    B --> C["Stage 3: Efficient UPM structures<br/>(Tree, projection, utility-list: UP-Growth, HUI-Miner, EFIM, FHM)"]
+    C --> D["Stage 4: Emerging UPM<br/>(Stream/dynamic, big data, sequences, privacy, unified framework)"]
+```
+
+| Evolution Stage | Representative Methods | Key Trend / Shift | Main Trade-off |
 |---|---|---|---|
-| Apriori / Two-Phase / TWU methods | Generate candidates level by level and use TWU as a pruning upper bound | Simple to understand; TWDC property enables substantial pruning | Multiple database scans; huge candidate sets; weak upper bounds |
-| Tree-based methods (IHUP, UP-Growth, CHUI-Mine) | Compress transaction and utility information into prefix trees | Avoid level-wise candidate testing and can be compact | Conditional trees consume memory; costly recursive traversal; sensitive to threshold |
-| Projection methods (CTU-PRO, GPA, PB, PTA) | Recursively project databases onto prefixes | Reduces database size as patterns grow and avoids some candidates | Projection cost can be high; TWU may still create loose bounds |
-| Vertical utility-list methods (HUI-Miner, FHM, d2HUP) | Store utilities and remaining utilities for patterns in lists or chains | One-phase discovery, tight remaining-utility bounds, few scans | Utility-list joins can be expensive; memory cost can grow on dense data |
-| Stream, dynamic, or distributed UPM | Maintain or partition utility patterns over changing or big data | Supports insertions, deletions, streams, parallel execution | Incremental maintenance and distributed coordination add complexity |
+| Early / Classical | Frequent pattern mining (Apriori, FP-Growth), weighted frequent pattern mining (WFPM) | From support-only co-occurrence to unit-weighted importance | Ignores purchase quantity and user-specific profit; rare valuable patterns are missed |
+| Intermediate | OOApriori, Two-Phase, DCG+, TWU-based Apriori UPM | From frequency to internal × external utility with a safe upper bound | Candidate generation, multiple scans, and loose TWU bounds cause high cost |
+| Modern (Paper Focus) | Tree-based (IHUP, UP-Growth, CHUI-Mine), projection (CTU-PRO, GPA, PB, EFIM/PTA), utility-list (HUI-Miner, FHM, HUP-Miner, d2HUP, mHUIMiner) | Compact structures and one-phase discovery replace repeated candidate verification | Memory-heavy tree/list joins and worst-case exponential search space remain |
+| Emerging Future Trend | Dynamic/stream UPM, big-data parallel/Spark/GPU UPM, high-utility sequences/episodes, concise and average-utility patterns, privacy-preserving UPM, unified frameworks | From static itemsets to complex, real-time, privacy-aware, application-driven patterns | Scalability, real-time guarantees, heterogeneous utility semantics, and lack of a unified formalism |
 
-## 4. Key Points & Must-Know Concepts
+## 7. Compare with Baseline
+This is a survey rather than a single-algorithm experimental paper, so the comparison synthesizes the method families and trade-offs discussed by the authors. It does not claim one unified numerical leaderboard.
 
-- **Utility:** A numerical measure of pattern importance, interest, profitability, risk, or user preference.
-- **Internal utility:** Utility observed inside a transaction or event, commonly purchase quantity or frequency.
-- **External utility:** User-predefined unit value, commonly unit profit or unit cost.
-- **High-utility itemset (HUI):** An itemset whose total utility is at least `minutil`.
-- **TWU / transaction-weighted utility:** An upper bound formed by summing transaction utilities for transactions that contain the pattern; it is used because exact utility does not have a safe downward-closure property.
-- **TWDC:** The transaction-weighted downward closure property used to avoid missing candidate patterns.
-- **Remaining utility:** The utility of items that can still extend a pattern; useful for tighter pruning after a prefix is identified.
-- **Average utility:** Utility divided by pattern length, reducing the advantage of arbitrarily long itemsets.
-- **Utility occupancy:** The share of a transaction's utility contributed by a pattern.
-- **Closed and maximal HUIs:** Closed forms preserve compact, lossless utility information for itemset variants, while maximal forms are more compact but may lose exact utilities of sub-patterns.
-- **Advanced variants:** High-average utility itemsets, quantitative itemsets, dynamic databases, sequential patterns, episode mining, uncertain data, top-k mining, and privacy-preserving utility mining.
-- **Representative datasets:** The survey mentions itemset benchmarks such as `foodmart`, `retail`, `chess`, `mushroom`, `kosarak`, and `accidents`, as well as synthetic IBM Quest datasets.
+| Method / Family | Role | Core Mechanism | Key Advantage Over Baseline | Limitations / Trade-offs |
+|---|---|---|---|---|
+| Frequent pattern mining (FPM / Apriori) | Classical baseline | Enumerate patterns whose support is at least a threshold; use support downward closure | Simple, well understood, and sufficient when co-occurrence is the only objective | Ignores quantity, profit, cost, and risk; can discard rare but highly valuable patterns |
+| Weighted frequent pattern mining (WFPM) | Earlier baseline | Use unit weights in weighted support instead of raw frequency | Can discover infrequent patterns with high unit importance | Still ignores purchase quantity, so profit, cost, and risk are not modeled fully |
+| Apriori-based UPM (Two-Phase, OOApriori, DCG+) | Early UPM | Generate candidates with join/prune and use a utility upper bound such as TWU; verify exact utility afterward | Introduces a safe bound for non-monotonic utility and provides a clear two-phase pipeline | Multiple database scans, large candidate sets, and a loose TWU bound can make mining expensive |
+| Tree-based pattern growth (IHUP, UP-Growth, CHUI-Mine) | Modern | Compress transactions and utility information into prefix/utility trees and grow patterns recursively | Avoids repeated candidate verification and can be more compact than level-wise generation | Conditional tree construction and recursive traversal consume memory and time; sensitive to threshold |
+| Projection-based growth (CTU-PRO, GPA, PB, EFIM/PTA-style families) | Modern | Recursively project databases onto pattern prefixes and mine smaller projected databases | Reduces the amount of data considered at deeper search levels and can avoid generating all candidates | Projection overhead and remaining upper bounds can still be costly; performance depends on implementation |
+| Utility-list / data-format methods (HUI-Miner, FHM, HUP-Miner, d2HUP, mHUIMiner) | Modern | Store transaction-level utility and remaining-utility information for each pattern; join lists to extend prefixes | One-phase exact HUI discovery with tighter remaining-utility pruning and fewer scans | List joins can be memory- and time-intensive on dense data; worst-case search space remains exponential |
 
-## 5. Limitations & Open Challenges
+**Baseline Takeaway:** FPM is still the right choice when the analytical question is genuinely about co-occurrence frequency and every item is comparable. UPM is needed when rarity can still be valuable and utility depends on quantity plus user-defined importance. Simpler two-phase/Apriori UPM is useful for understanding or modest data, while tree, projection, and especially utility-list methods are preferable when candidate explosion or repeated scanning dominates.
 
-The paper identifies several fundamental obstacles. Low minimum-utility thresholds can still generate enormous search spaces, and a loose upper bound wastes time on candidates that are not useful in the end. Existing algorithms face difficult tradeoffs among memory, database scans, and conditional structure construction. Application-specific semantics are also difficult to capture in a generic framework: web logs, mobile trajectories, event sequences, uncertain data, and biomedical data may require different utility definitions and constraints.
+## 8. Key Points, Terminology & Benchmarks
+- **Key Takeaways:**
+  - UPM treats utility as a subjective, semantic measure of usefulness, not merely a statistical frequency.
+  - A pattern's utility depends on internal utility (quantity or occurrence) and external utility (unit profit, risk, weight, or preference).
+  - Exact utility is non-monotonic and non-anti-monotonic, making TWU and TWDC essential for safe candidate pruning.
+  - The core algorithmic progression is Apriori/two-phase → tree growth → projection → utility-list/data-format one-phase mining.
+  - Advanced UPM covers high average utility, utility occupancy, concise representations, quantitative rules, dynamic/stream data, sequences, episodes, big data, and privacy.
+  - The survey reviews more than 150 UPM papers and catalogs open-source tools and benchmark datasets; it is a taxonomy/resource survey rather than a new algorithm with a reported experimental margin.
+  - Domain-chosen utility values and thresholds are central: the same pattern database can yield different "useful" patterns under different user preferences.
 
-The authors highlight future work on tighter upper bounds and more efficient data structures, application-driven UPM, unified frameworks for itemsets, sequences, rules, and episodes, handling complex and heterogeneous data, scalable and real-time mining, big-data architectures, privacy preservation, and incremental or distributed execution. The central challenge is to improve efficiency without losing completeness or exact utility values.
+- **Essential Terminology:**
+  - **Utility:** A numerical measure of pattern usefulness, such as profit, cost, risk, satisfaction, or user preference.
+  - **Internal vs. external utility:** Internal utility is observed in the transaction, usually quantity; external utility is assigned by the user, usually unit profit or cost.
+  - **High-utility itemset (HUI):** An itemset whose total utility is at least the minimum utility threshold.
+  - **TWU / TWDC:** Transaction-weighted utility is a safe upper bound formed from transactions containing a pattern; TWDC is the downward-closure property used to prune with TWU.
+  - **Remaining utility:** The utility of items that can still extend the current prefix, used for tighter pruning in one-phase methods.
+  - **Concise representation:** A compact set of patterns (closed or maximal HUIs) intended to reduce output size while preserving selected utility information.
 
-## 6. Quick Self-Check (Test My Understanding)
+- **Notable Datasets & Evaluation Metrics:** Real datasets: `foodmart`, `yoochoose-buys`, `UK-online`. Semi-authentic datasets with synthetic utility: `chess`, `retail`, `kosarak`, `mushroom`, `accidents`, `BMSPOS2`. Synthetic: IBM Quest generators and itemset datasets such as `T10I4D100K` and `T40I10D100K`. Utility measures discussed include utility, average utility, expected/potential utility, affinitive utility, and utility occupancy, alongside mining efficiency (time and memory) in algorithm studies. Open-source tools mentioned include UP-Miner and SPMF.
 
-1. **Why does low support not mean low importance?**
-   <details><summary>Answer</summary>Because support counts occurrences, while importance may depend on quantity and unit profit or risk. A rare $100 purchase can contribute more utility than many frequent $1 purchases.</details>
+## 9. Limitations & Open Challenges
+The survey identifies application-driven UPM as underexplored: most algorithms optimize general mining efficiency rather than specialized utility models that incorporate domain knowledge. Dense databases, many items, long transactions, and low utility thresholds still create severe execution-time and memory costs, and existing upper bounds remain loose in important cases.
 
-2. **Why is exact utility not sufficient for straightforward Apriori pruning?**
-   <details><summary>Answer</summary>Utility is not monotonic or anti-monotonic: a low-utility itemset may have a high-utility extension. Pruning from exact utility alone could remove patterns that become useful only after additional items are added. TWU and remaining utility provide safer upper bounds.</details>
+The authors call for tighter upper bounds, new data structures that calculate utility and upper bounds faster, integration of constraints into the mining process, and fast approximate algorithms with error guarantees. They also highlight the absence of a unified framework that can solve all utility-based pattern definitions (itemsets, sequences, episodes), the need to handle complex heterogeneous, uncertain, high-dimensional, and large-scale data, scalable real-time or streaming mining, and parallel/distributed/GPU execution. Privacy-preserving and interactive utility mining remain open as well.
 
-3. **What is the conceptual advantage of one-phase utility-list methods over Two-Phase methods?**
-   <details><summary>Answer</summary>One-phase methods store enough utility information to calculate exact pattern utility and prune the search directly, so they avoid repeatedly generating candidate high-utility itemsets and rescanning the database merely to verify candidates.</details>
+## 10. Quick Self-Check
+1. **Why can a pattern with low support still be the most important result for a business?**
+   <details><summary>Show Answer</summary>Support counts co-occurrence, but business importance may come from high unit profit and large purchase quantity. A rare expensive product can have much higher utility than a frequently bought cheap item.</details>
+
+2. **Why does utility require special pruning bounds instead of ordinary Apriori downward closure?**
+   <details><summary>Show Answer</summary>Exact utility is not monotonic or anti-monotonic: an itemset can have low utility while adding another item makes its extension high utility. TWU and remaining utility are safe upper bounds that let algorithms prune without discarding such possibilities.</details>
+
+3. **What is the practical trade-off between a Two-Phase Apriori UPM method and a one-phase utility-list method, and how does data scale affect the choice?**
+   <details><summary>Show Answer</summary>Two-phase methods are conceptually simple but may scan the database repeatedly and generate many candidates before verification. Utility-list methods store richer utility information and discover exact HUIs in one phase with tighter pruning, but their list joins can be expensive and memory-heavy on dense data. On modest data, two-phase is easier; on dense or low-threshold mining where candidate explosion dominates, compact tree/projection/utility-list structures are usually preferable, subject to memory limits.</details>
