@@ -118,12 +118,91 @@ The main unresolved problem is that the identifying assumptions are not testable
 
 The survey also highlights practical challenges: lack of ground-truth counterfactuals, semi-synthetic benchmarks that may not reflect real deployment, sensitivity to model misspecification, unstable weights and trimming, and the need for methods that handle multi-treatment, longitudinal, networked, and textual or unstructured covariates. Combining limited experimental data with large observational datasets, developing more interpretable and robust representations, obtaining calibrated uncertainty for individual effects, and integrating causal reasoning into recommender systems and reinforcement learning remain active directions.
 
-## 10. Quick Self-Check
-1. **Why does a randomized controlled trial avoid confounding, and why is it not always a practical baseline?**
-   <details><summary>Show Answer</summary>Random assignment makes treatment independent of both observed and unobserved covariates in expectation, removing confounding by design. It is expensive, time-consuming, often small, sometimes unethical, and may not represent the real target population.</details>
+## 10. Quick Self-Check (25 Questions)
+### Part A: Subject, Big Picture & Problem Formulation (Q1–Q5)
+1. **Why is causal inference harder than standard predictive modeling when using observational data?**
+   <details><summary>Show Answer</summary>Predictive modeling estimates associations between covariates and outcomes, while causal inference asks what would happen under an intervention. Each unit reveals only the outcome for the treatment actually received, so the outcome under the alternative treatment is a missing counterfactual, and treatment assignment is typically influenced by confounders.</details>
 
-2. **What does “doubly robust” mean, and when does it fail? What data-quality problem is it trying to address?**
-   <details><summary>Show Answer</summary>The DR/AIPW estimator combines a propensity-score model and an outcome-regression model. It is consistent if either model is correctly specified, but not if both are wrong. It targets selection bias/confounding from nonrandom treatment assignment; extreme propensity scores and poor overlap can still destabilize it.</details>
+2. **Distinguish the ATE, ATT, CATE, and ITE estimands.**
+   <details><summary>Show Answer</summary>ATE is the average treatment effect over the population, ATT is the average effect on the treated, CATE is the conditional average treatment effect for a subgroup defined by covariates, and ITE is the individual-level treatment effect. They answer progressively more granular questions about who benefits from an intervention.</details>
 
-3. **A recommender team has observational logs, lots of user features, and wants to know which users benefit most from a new ranking policy. Which estimator family fits, and what must the team check first?**
-   <details><summary>Show Answer</summary>They want a CATE/ITE, so balanced representation learning, tree/forest models, meta-learners, or DR learners are natural candidates. They must first check SUTVA, unconfoundedness given logged features, and overlap/positivity; if unobserved confounding or interference exists, the team needs a proxy, experimental augmentation, or another relaxation.</details>
+3. **Why can a naive difference between treated and control outcomes give a wrong causal conclusion even with a large sample?**
+   <details><summary>Show Answer</summary>Treated and control units may differ systematically in pre-treatment characteristics that also affect the outcome. The observed difference therefore mixes the treatment effect with selection bias from confounders; collecting more observational data improves precision but does not remove that systematic bias and may even hide reversal through Simpson's paradox.</details>
+
+4. **State the three core assumptions of the potential-outcome framework and what each rules out.**
+   <details><summary>Show Answer</summary>SUTVA says a unit's potential outcomes do not depend on other units' treatments and that treatment versions are well-defined, ruling out interference and ambiguous versions. Ignorability/unconfoundedness says treatment is independent of potential outcomes given covariates, ruling out hidden confounding. Positivity says both treatments have positive probability across relevant covariate values, ensuring comparable units exist.</details>
+
+5. **Why is a randomized controlled trial (RCT) a strong causal baseline, and why does the survey still study observational estimators?**
+   <details><summary>Show Answer</summary>Random assignment makes treatment independent of both observed and unobserved covariates in expectation, removing confounding by design. However, RCTs are expensive, slow, sometimes unethical, often small or unrepresentative, and usually estimate only population averages. Observational methods aim to estimate effects from abundant real-world data without those design costs.</details>
+
+### Part B: Data Usage & Data Quality (Q6–Q10)
+6. **What does each row of an observational causal-inference dataset contain, and which part is unobserved?**
+   <details><summary>Show Answer</summary>Each row contains a unit `i`, pre-treatment covariates `X_i`, a treatment assignment `W_i`, and the observed factual outcome `Y_i^F`. The outcome that would have occurred under the alternative treatment is the unobserved counterfactual; network, time-series, or multi-treatment extensions add graph edges, temporal order, or additional treatment/dose information.</details>
+
+7. **Why do causal-inference benchmarks often use semi-synthetic or simulated data, and how does this affect evaluation?**
+   <details><summary>Show Answer</summary>True counterfactuals are unavailable in real observational data, so benchmarks such as `IHDP` are built from randomized or real datasets with simulated outcomes and known ground-truth effects, or add artificial selection bias to randomized studies. Evaluation therefore targets ATE, ATT, CATE, or ITE recovery rather than ordinary held-out predictive accuracy, and no universal train/test split applies.</details>
+
+8. **List four data-quality problems beyond ordinary noise that are central to causal inference.**
+   <details><summary>Show Answer</summary>Key problems include confounding and hidden confounders, the missing counterfactual, poor covariate overlap/positivity violations, and interference or dependence across units in networks or time series. The survey also discusses multiple treatment versions or continuous dosages, imbalanced treated/control groups, small samples, and benchmarks that only approximate real observational conditions.</details>
+
+9. **How do causal estimators try to protect estimate quality when confounders are observed, hidden, or overlap is poor?**
+   <details><summary>Show Answer</summary>For observed confounding, methods use reweighting, doubly robust estimation, stratification, matching, tree ensembles, balanced representations, multi-task learning, and meta-learners. Poor overlap is addressed with overlap weights, trimming, or exclusion of non-overlap regions; hidden confounding or interference motivates instrumental variables, proxies, network representations, deconfounders, or combining experimental and observational data.</details>
+
+10. **Name the main benchmark datasets discussed by the survey and explain why several are needed.**
+    <details><summary>Show Answer</summary>The survey discusses `IHDP`, `Jobs`, `Twins`, the `ACIC` challenges, the `IBM Causal Inference Benchmark`, `BlogCatalog`, `Flickr`, `News`, `MVICU`, `TCGA`, the yeast cell-cycle time series, `STAR`, and `FERTIL2`. They cover tabular semi-synthetic effects, combined experimental/observational data, networks, time series, and different treatment settings; no single dataset validates every assumption or estimand.</details>
+
+### Part C: Pattern Mined & Method Selection (Q11–Q15)
+11. **What "pattern" does causal inference mine instead of a frequent itemset or cluster?**
+    <details><summary>Show Answer</summary>It estimates a causal treatment effect: the contrast between potential outcomes under different treatments at the population (ATE), treated (ATT), covariate-conditional (CATE), or individual (ITE) level. The survey also covers heterogeneous effects, dose-response effects, and dynamic treatment regimes.</details>
+
+12. **How does propensity-score reweighting work, and how does a doubly robust estimator differ from plain IPW?**
+    <details><summary>Show Answer</summary>Propensity-score reweighting estimates the probability of treatment given covariates and weights units so treated and control covariate distributions resemble a randomized population. A doubly robust/AIPW estimator combines that weighting with an outcome-regression model, remaining consistent if either the propensity model or the outcome model is correct, rather than relying only on the propensity model.</details>
+
+13. **Contrast stratification and matching as confounder-adjustment strategies.**
+    <details><summary>Show Answer</summary>Stratification divides units into homogeneous covariate blocks and compares treated and control units within each block. Matching constructs a counterfactual comparison for each unit by finding similar opposite-treatment units using a distance, nearest neighbors, caliper, kernel, or exact/coarsened criteria. Both mimic randomized comparisons but degrade when overlap is sparse or covariates are high-dimensional.</details>
+
+14. **What does a balanced representation-learning estimator such as CFR-MMD/WASS, SITE, or CTAM try to achieve, and what is its main risk?**
+    <details><summary>Show Answer</summary>These methods learn a latent representation used for outcome prediction while balancing the treated and control distributions—for example with MMD/Wasserstein discrepancy, local similarity preservation, or treatment-adversarial filtering of near-instrumental information. The risk is that enforcing balance can discard outcome-predictive information, training can be unstable, and the learned representation is hard to interpret.</details>
+
+15. **Compare meta-learners (T-, S-, X-, U-, and R-learners) and multi-task architectures such as DRNet for heterogeneous effect estimation.**
+    <details><summary>Show Answer</summary>Meta-learners modularly estimate conditional outcomes or pseudo-outcomes and then derive CATE: T- and S-learners fit separate or shared outcome models, X-learner uses cross-group information for unbalanced groups, and R-learner uses the Robinson transformation. Multi-task networks such as DRNet share layers across treatment groups with separate heads and can handle multiple treatments or dosage. Both depend on strong base models and adequate overlap; T/S-learners can struggle under severe group imbalance.</details>
+
+### Part D: Baseline Comparison & Research Trends (Q16–Q20)
+16. **What is the key weakness of unadjusted difference or regression adjustment as a classical causal baseline?**
+    <details><summary>Show Answer</summary>It is simple and interpretable and is unbiased in a randomized experiment, but in observational data it assumes that adjustment removes confounding. If treatment assignment depends on unobserved factors or the functional form is wrong, it remains biased and can support the wrong policy conclusion.</details>
+
+17. **What advantage do doubly robust, tree-based, representation-learning, and meta-learning methods offer over classical adjustment?**
+    <details><summary>Show Answer</summary>Doubly robust methods gain protection against misspecification of one nuisance model; BART and causal forests capture nonlinear and heterogeneous effects with uncertainty; balanced representations handle high-dimensional nonlinear confounding; and meta-learners provide modular CATE/ITE estimation. For example, the survey notes BART performed better than PSM, weighting, and regression adjustment in the nonlinear simulations it examined.</details>
+
+18. **When are simpler classical methods such as matching, stratification, or propensity reweighting still preferable?**
+    <details><summary>Show Answer</summary>When treatment groups overlap well and confounding is low-dimensional, matching, stratification, and propensity weighting remain transparent and often perform strongly. In a well-run randomized trial, simple difference or regression is unbiased and easy to communicate. Sophisticated nonlinear methods add tuning and interpretation costs without guaranteeing better identification.</details>
+
+19. **Summarize the evolution from classical causal adjustment to modern causal machine learning.**
+    <details><summary>Show Answer</summary>The progression moves from RCTs, naive differences/regression, stratification, matching, and IPW toward doubly robust/CBPS estimators, causal trees, BART, and causal forests, then to balanced representation learning (CFR-MMD/WASS, SITE, CTAM), propensity-dropout, DRNet, GANITE, and T/S/X/R meta-learners, and finally to assumption-relaxing methods for networks, time series, hidden confounding, and combined data.</details>
+
+20. **Why are the three core assumptions difficult to verify, and what future directions follow from that?**
+    <details><summary>Show Answer</summary>SUTVA, unconfoundedness, and positivity cannot generally be tested from observed data alone: interference, hidden confounders, and overlap violations are latent threats. The survey therefore highlights networked and time-series causal inference, proxy and instrumental-variable methods, deconfounders, dynamic treatment regimes, combining limited experiments with observational data, robust representations, calibrated individual-effect uncertainty, and causal recommender/reinforcement-learning integration.</details>
+
+### Part E: Applied Scenarios, True/False & Multiple-Choice Mix (Q21–Q25)
+21. **[True / False] Collecting much more observational data removes hidden confounding because larger samples make the treated and control groups comparable.**
+    <details><summary>Show Answer</summary>**False** — More data improve precision but do not fix systematic selection bias from unmeasured confounders. Identification requires an assumption or design such as randomization, unconfoundedness given measured covariates, instrumental variables, proxies, or combining experimental data.</details>
+
+22. **[True / False] A doubly robust estimator remains consistent even when both the propensity-score model and the outcome-regression model are misspecified.**
+    <details><summary>Show Answer</summary>**False** — Double robustness means the estimator is consistent if either the propensity model or the outcome model is correctly specified, not if both are wrong. Poor overlap and extreme weights can also destabilize it even when one model is correct.</details>
+
+23. **[MCQ] A product team wants to know which user subgroups benefit most from a new recommendation policy, not just the overall average effect. Which estimand and method family fit best?**
+    - A) ATE with a naive treated-versus-control difference
+    - B) CATE or ITE with meta-learners, causal forests, or balanced representation models
+    - C) ATT only with a randomized trial average
+    - D) Predictive accuracy on held-out users only
+    <details><summary>Show Answer</summary>**Correct: B** — Subgroup or individual benefit is a CATE/ITE question, so heterogeneous-effect estimators such as meta-learners, causal forests, or balanced representation methods are appropriate. A naive difference targets neither confounding-adjusted heterogeneity nor valid causal identification, and predictive accuracy alone does not answer a counterfactual question.</details>
+
+24. **[MCQ] In a high-dimensional observational dataset, some covariate regions contain only treated units and others only control units. Which issue is this, and what is a grounded response?**
+    - A) Positivity/overlap violation; use trimming, overlap weighting, or exclude non-overlap regions
+    - B) SUTVA; add more units to the same region
+    - C) Perfect unconfoundedness; report the unadjusted difference
+    - D) Treatment-version ambiguity; ignore the treatment definition
+    <details><summary>Show Answer</summary>**Correct: A** — Regions with only one treatment group violate positivity/common support. The survey discusses overlap weights, trimming, and excluding non-overlap records (as well as instrumental-variable adjustments) because there are no comparable opposite-treatment units there. Adding more units of the same kind would not create overlap.</details>
+
+25. **[Applied Design] A company has large observational logs and a small randomized experiment for a new ranking policy, and worries about hidden confounding and user-to-user interference. Outline a paper-grounded causal study design.**
+    <details><summary>Show Answer</summary>Define the unit, treatment, outcome, and estimand (for example ATE and CATE by user subgroup). Assess SUTVA, unconfoundedness, and positivity: interference violates SUTVA, so model network/spillover effects or design cluster/randomized exposure; hidden confounding motivates combining the limited experimental data with observational data, proxies, or an instrumental variable if justified. Use the randomized data as an anchor and adjust observational estimates with doubly robust, balanced-representation, tree, or meta-learners while checking overlap and trimming extreme weights. Evaluate on the experiment where possible, report uncertainty, and treat untestable assumptions explicitly rather than relying on predictive accuracy.</details>
