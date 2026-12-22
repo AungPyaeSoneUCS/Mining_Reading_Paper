@@ -117,12 +117,91 @@ The authors highlight four core directions. **Model depth:** stacking many graph
 
 Additional open issues mentioned in the survey include theoretical universal approximation, graph-isomorphism/WL discrimination, permutation equivariance and invariance, graph pooling, latent spatial dependencies, memory-efficient training, and rigorous evaluation standards. Open-source libraries such as PyTorch Geometric and DGL are singled out as useful infrastructure.
 
-## 10. Quick Self-Check
-1. **Why can a standard 2D CNN not be applied directly to an arbitrary graph?**
-   <details><summary>Show Answer</summary>A CNN relies on a regular grid with a fixed, ordered neighborhood for each position. Graph nodes have variable-degree, unordered neighborhoods and irregular topology, so convolution must be replaced by a permutation-invariant neighborhood aggregation.</details>
+## 10. Quick Self-Check (25 Questions)
+### Part A: Subject, Big Picture & Problem Formulation (Q1–Q5)
+1. **Why can a standard 2D CNN or RNN not be applied directly to an arbitrary graph?**
+   <details><summary>Show Answer</summary>CNNs and RNNs assume Euclidean grids or sequences with fixed, ordered neighborhoods and independent instances. Graph nodes are unordered, have variable degrees, and depend on one another through edges, so convolution must be replaced by a **permutation-invariant neighborhood aggregation** (message passing).</details>
 
-2. **What is the practical difference between spectral and spatial ConvGNNs, and how does data scale affect the choice?**
-   <details><summary>Show Answer</summary>Spectral methods define filters through the graph Laplacian eigenspace and often depend on a fixed graph; ChebNet/GCN simplify this to local polynomial or first-order neighborhood operations. Spatial methods define convolution directly as message passing from neighbors and are generally more scalable, flexible, and suited to inductive settings, though sampling/clustering can lose graph information.</details>
+2. **What four GNN families does the survey's taxonomy contain, and what is their unifying concept?**
+   <details><summary>Show Answer</summary>(1) **Recurrent GNNs (RecGNNs)**, (2) **Convolutional GNNs (ConvGNNs: spectral and spatial)**, (3) **Graph Autoencoders (GAEs)**, and (4) **Spatial-Temporal GNNs (STGNNs)**. Their unifying concept is **information propagation / message passing**: a node's representation is updated from its own features and aggregated neighbor messages.</details>
 
-3. **Why does adding more graph convolutional layers eventually hurt performance?**
-   <details><summary>Show Answer</summary>Each layer mixes representations of adjacent nodes. After many layers, repeated smoothing makes different nodes' representations converge and lose discriminative information, causing over-smoothing and a sharp performance drop.</details>
+3. **What are the three prediction levels the survey maps GNN outputs to, with an example task for each?**
+   <details><summary>Show Answer</summary>**Node-level** (node classification/regression, e.g., classifying paper topics in Cora), **edge-level** (link prediction or edge classification, e.g., predicting interactions in a social/knowledge graph), and **graph-level** (graph classification, e.g., predicting molecule properties via pooling/readout over MUTAG or PROTEIN graphs).</details>
+
+4. **How is a graph represented as input, and what extra component does a spatial-temporal graph require?**
+   <details><summary>Show Answer</summary>An adjacency matrix `A`, a node feature matrix `X`, and optionally an edge feature matrix `Xe`. A spatial-temporal graph additionally has a **sequence of time-varying graph signals** over the fixed or dynamic topology (e.g., traffic speed readings on road sensors over time).</details>
+
+5. **Why does relational structure carry information that isolated feature vectors cannot?**
+   <details><summary>Show Answer</summary>A node's class often depends on its neighbors (homophily/citation links), a molecule's property depends on atoms and bonds, and a road sensor's future speed depends on neighboring roads and recent time steps. GNNs learn these relational dependencies end-to-end instead of relying on handcrafted graph features or deterministic kernels.</details>
+
+### Part B: Data Usage & Data Quality (Q6–Q10)
+6. **Name representative datasets in the survey for citation, biochemical/molecular, social, and spatial-temporal settings.**
+   <details><summary>Show Answer</summary>**Citation:** Cora, Citeseer, Pubmed, DBLP. **Biochemical/molecular:** PPI, NCI-1, MUTAG, D&D, PROTEIN, PTC, QM9, Alchemy. **Social:** Reddit, BlogCatalog. **Other/ST:** MNIST as graphs, METR-LA traffic sensor graphs, NELL, plus human-joint sequences for STGNNs.</details>
+
+7. **How do semi-supervised, supervised, and unsupervised training settings differ in GNN tasks?**
+   <details><summary>Show Answer</summary>**Semi-supervised:** only part of one graph's nodes are labeled (typical node classification on citation networks). **Supervised:** many graphs with graph-level labels (typical graph classification, often with 10-fold cross-validation). **Unsupervised:** network embedding or graph generation via GAE reconstruction or contrastive objectives without task labels.</details>
+
+8. **Why are graph data non-i.i.d., and what consequences does that have for data splitting and evaluation?**
+   <details><summary>Show Answer</summary>Nodes are connected by edges, so their features and labels are dependent; random node splits can leak information across train/test through edges. The survey warns that inconsistent splits, hyperparameter tuning, and model-selection leakage make published comparisons unreliable, and calls for rigorous, consistent evaluation protocols.</details>
+
+9. **What scalability and information-loss trade-off arises from sampling and clustering on large graphs?**
+   <details><summary>Show Answer</summary>Sampling/clustering (e.g., GraphSAGE-style sampling, ClusterGCN) controls neighbor explosion and memory cost, but sacrifices **graph completeness**: sampling can miss influential neighbors and clustering can erase distinctive structural patterns. The survey lists this scalability-vs-integrity tension as a core open challenge.</details>
+
+10. **What real-world graph properties beyond static homogeneous structure challenge current GNNs?**
+    <details><summary>Show Answer</summary>Large-scale dynamicity (nodes, edges, and features change over time), heterogeneity (multiple node/edge types and mixed text/image attributes), over-smoothing in deep stacks, latent spatial dependencies, and memory-efficient training. These motivate scalable inductive GNNs, heterogeneous GNNs, and dynamic GNN convolutions.</details>
+
+### Part C: Pattern Mined & Method Selection (Q11–Q15)
+11. **Describe the message-passing step in words and explain why the aggregation function must be permutation-invariant.**
+    <details><summary>Show Answer</summary>For each node `v`, gather transformed states/messages from its neighbors, combine them with an order-insensitive operator (sum, mean, max, or attention-weighted sum), and update `v`'s own representation with a learnable transformation and nonlinearity. Because graph nodes have no canonical ordering, the result must not change when neighbor order is permuted.</details>
+
+12. **What distinguishes spectral from spatial ConvGNNs, and how did ChebNet and GCN make spectral convolution practical?**
+    <details><summary>Show Answer</summary>**Spectral** convolutions define filters in the normalized graph Laplacian eigenbasis (or its polynomial approximations), with a graph-signal-processing foundation; early versions required expensive eigen-decomposition and a fixed graph. **Spatial** convolutions aggregate directly in graph space. ChebNet approximates spectral filters with Chebyshev polynomials of the Laplacian (localized, avoiding eigen-decomposition), and GCN simplifies this to a first-order localized neighborhood aggregation.</details>
+
+13. **How do RecGNNs differ from ConvGNNs in handling propagation depth and parameters?**
+    <details><summary>Show Answer</summary>RecGNNs (GNN*, GraphESN, GGNN, SSE) repeatedly apply **shared recurrent parameters** until a fixed-point equilibrium or a fixed number of steps, storing intermediate states. ConvGNNs stack distinct graph convolutional layers with **separate weights per layer**, so each layer extends the receptive field by one hop and training uses standard backpropagation.</details>
+
+14. **What do graph autoencoders (GAEs) encode and reconstruct, and name three GAE/graph-generation families in the survey?**
+    <details><summary>Show Answer</summary>GAEs encode nodes or entire graphs into latent vectors and reconstruct graph structure—typically the adjacency or PPMI matrix—or learn a generative distribution of graphs for unsupervised embeddings/link prediction/generation. Examples: **DNGR, SDNE, GAE/VGAE, ARVGA** (autoencoder embedding), and **GraphRNN, GraphVAE, MolGAN** (graph generation).</details>
+
+15. **Why do graph-level tasks need pooling/readout, and how do STGNNs combine spatial and temporal modeling?**
+    <details><summary>Show Answer</summary>Node embeddings vary in number across graphs, so pooling/readout (sum/mean/max or hierarchical pooling such as DiffPool) aggregates node states into a single fixed-size graph vector for classification. STGNNs combine **graph convolutions** for spatial dependency with **RNNs, CNNs, or attention** for temporal dependency, enabling traffic, action, and sensor forecasting.</details>
+
+### Part D: Baseline Comparison & Research Trends (Q16–Q20)
+16. **How do graph kernels compare with learned GNN representations for graph classification?**
+    <details><summary>Show Answer</summary>Graph kernels compute deterministic pairwise similarity between graphs and feed it to a kernel method such as an SVM; they are principled and reasonable on small datasets but computationally expensive (pairwise comparisons), fixed rather than learned, and do not produce rich end-to-end node representations. GNNs learn task-specific representations jointly with features and labels.</details>
+
+17. **What is the role of classical network embedding via matrix factorization and random walks, and what does it miss?**
+    <details><summary>Show Answer</summary>These methods learn low-dimensional node vectors preserving topology/proximity for downstream classifiers; they are simple and efficient when structure alone dominates. However, they are usually not end-to-end with task supervision and may ignore rich node features or graph-level tasks.</details>
+
+18. **Why do deep GNN stacks suffer from over-smoothing, and what implications does this have for depth?**
+    <details><summary>Show Answer</summary>Each graph convolutional layer mixes a node's representation with its neighbors'. Stacking many layers repeatedly smooths representations of connected nodes toward a common point, erasing discriminative information and causing sharp performance drops. Therefore deeper is not automatically better; model depth and receptive field must be controlled (and relate to the graph-isomorphism/WL discrimination limit).</details>
+
+19. **What trend does the survey trace from RecGNNs to modern spatial ConvGNNs and what practical considerations drive it?**
+    <details><summary>Show Answer</summary>Early RecGNNs iterated shared parameters to equilibrium; modern ConvGNNs stack specialized layers using Chebyshev/polynomial filters (ChebNet, GCN), neighbor sampling (GraphSAGE), attention (GAT), and pooling (GIN, DiffPool, ClusterGCN). The shift is toward efficiency, flexibility, inductive generalization, and mini-batching on large graphs, at the cost of sampling/completeness trade-offs.</details>
+
+20. **Which open theoretical and infrastructure issues does the survey highlight for future GNN research?**
+    <details><summary>Show Answer</summary>Universal approximation theory, graph-isomorphism/WL-test discrimination power, permutation equivariance/invariance, graph pooling design, latent spatial dependencies, memory-efficient training, rigorous evaluation standards, and support for heterogeneous/dynamic graphs. PyTorch Geometric and DGL are highlighted as useful open-source infrastructure.</details>
+
+### Part E: Applied Scenarios, True/False & Multiple-Choice Mix (Q21–Q25)
+21. **[True / False] Stacking more graph convolutional layers always improves node classification because each layer expands the receptive field.**
+    <details><summary>Show Answer</summary>**False** — the survey explicitly warns that deep GNN stacks cause **over-smoothing**, pushing connected nodes' representations toward a single point so performance can drop sharply after a small number of layers.</details>
+
+22. **[True / False] Spatial ConvGNNs generally offer better scalability and flexibility than original eigenbasis-based spectral ConvGNNs, particularly for inductive settings.**
+    <details><summary>Show Answer</summary>**True** — spatial methods propagate directly in graph space and support sampling, mini-batching, and new/unseen nodes, whereas original spectral filters depend on the Laplacian eigenbasis of a fixed graph and expensive eigen-decomposition (later simplified by ChebNet/GCN).</details>
+
+23. **[MCQ] You need to classify papers in a large, evolving citation network where only 5% of nodes are labeled and new papers arrive monthly. Which GNN strategy best fits the survey's taxonomy?**
+    - A) Pairwise graph kernels over the whole graph recomputed each month
+    - B) Fixed eigen-decomposition Spectral CNN on a static adjacency matrix
+    - C) Inductive spatial ConvGNN with neighbor sampling/attention (GraphSAGE/GAT-style), semi-supervised node classification, and periodic retraining for dynamic updates
+    - D) A standard 2D CNN over an arbitrary permutation of the adjacency matrix
+    <details><summary>Show Answer</summary>**Correct: C** — semi-supervised node classification with an inductive, sampling/attention-based spatial ConvGNN handles partial labels, scale, and newly arriving nodes; the survey flags fixed-graph spectral methods, expensive pairwise kernels, and grid-based CNNs as poor fits for large dynamic irregular graphs (and notes dynamicity as an open challenge requiring periodic graph/convolution updates).</details>
+
+24. **[MCQ] Which pairing of task and GNN output level is correct according to the survey?**
+    - A) Link prediction → graph-level readout; node classification → edge-level comparison
+    - B) Node classification → node embeddings; link prediction → comparing two node embeddings; graph classification → pooling/readout over node states
+    - C) Graph classification → node embeddings only; link prediction → Laplacian eigen-decomposition only
+    - D) Node classification → reconstructing the adjacency matrix only
+    <details><summary>Show Answer</summary>**Correct: B** — node-level tasks apply a classifier/regressor to node embeddings, edge-level tasks (link prediction) compare two node embeddings, and graph-level tasks pool/read out node states into one graph vector. A and C swap levels; D describes a GAE reconstruction objective rather than node classification.</details>
+
+25. **[Applied Design] Design a GNN system for citywide traffic-speed forecasting from road sensors with irregular topology, noisy/missing readings, and hourly evolution. Ground choices in the survey and name the main risks.**
+    <details><summary>Show Answer</summary>Represent sensors as a **graph** (nodes = sensors, edges = road connectivity or learned proximity) with node features = speed/time series and optionally edge features (road type, distance), and form a **sequence of graph signals** over time. Choose an **STGNN** that combines a **GraphCNN** (or graph recurrent model such as DCRNN with bidirectional random walks and an encoder–decoder with scheduled sampling) for spatial propagation with **RNN/LSTM/GRU, ConvLSTM, or temporal attention** for temporal dynamics; add residual/attention blocks (ST-ResNet-style) and fuse external sources (weather, holidays, POIs) where useful. Handle missing/noisy readings via masking/imputation or denoising autoencoder pretraining, and consider an ST weighted graph plus scalable graph RNN for sparsity. Evaluate multi-step prediction with task-appropriate error metrics on held-out time windows, not random node splits, to avoid temporal leakage. Main risks: **over-smoothing** with depth, neighbor explosion/scalability vs. sampling loss, graph-construction quality and dynamic road changes, black-box interpretability (attention only partially helps), and inconsistent benchmark protocols.</details>

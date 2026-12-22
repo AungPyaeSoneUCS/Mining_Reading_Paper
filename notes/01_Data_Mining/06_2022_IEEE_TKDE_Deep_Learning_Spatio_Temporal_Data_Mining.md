@@ -117,12 +117,91 @@ The paper identifies four major open problems. **Interpretable models:** most de
 
 Underlying these are data-quality and practical challenges the paper notes: non-uniform and low-sampling trajectories with noisy points, sparse observations, limited labeled extreme-climate events, limited monitoring stations, heterogeneous multi-source data, and the highly complex, large-volume, and fast-increasing nature of ST data. The survey also notes that progress is uneven—prediction dominates—and that model selection and interpretability are unresolved in many application domains.
 
-## 10. Quick Self-Check
+## 10. Quick Self-Check (25 Questions)
+### Part A: Subject, Big Picture & Problem Formulation (Q1–Q5)
 1. **Why does a standard statistical method that assumes independent samples perform poorly on spatio-temporal data?**
-   <details><summary>Show Answer</summary>Spatio-temporal observations are highly self-correlated: nearby locations and adjacent time steps depend on each other. Independence-based methods ignore this structure, and classical transaction/graph methods also struggle because ST data are embedded in continuous space with joint spatial and temporal properties.</details>
+   <details><summary>Show Answer</summary>ST observations are **highly self-correlated** across nearby locations and adjacent time steps, violating the i.i.d. assumption. Classical transaction/graph mining methods also struggle because ST data are embedded in continuous space and have joint spatial and temporal properties that handcrafted features capture poorly.</details>
 
-2. **When would you choose a GraphCNN or graph recurrent model instead of a CNN for traffic prediction, and what trade-off does that introduce?**
-   <details><summary>Show Answer</summary>If traffic sensors sit on an irregular road network, a graph preserves which sensors are connected; a CNN would impose a regular grid that does not match the topology. A GraphCNN or DCRNN/GRNN/GSRNN can propagate information along the road graph, but it requires constructing a meaningful graph and may face scalability and graph-structure limitations on large sparse networks.</details>
+2. **Define the five spatio-temporal data types distinguished by the survey, with one example each.**
+   <details><summary>Show Answer</summary>**Event** (crime or traffic accident at `(e_i, l_i, t_i)`), **trajectory** (taxi/bike path `{(l_1,t_1),...,(l_n,t_n)}`), **point-reference** (moving sensor/weather balloon reading `(r_i,l_i,t_i)`), **raster** (fixed-location fixed-time measurements forming a matrix/tensor, e.g., traffic sensors, air quality, fMRI), and **video** (sequence of correlated images).</details>
 
-3. **The paper says prediction dominates STDM research while frequent pattern mining is rarely addressed by deep models. Why is that, and what does it imply for choosing a method?**
-   <details><summary>Show Answer</summary>Deep learning’s main advantage is automatic hierarchical feature learning, which is especially valuable for prediction and classification tasks that rely on high-quality features. Frequent pattern and relationship mining do not primarily require learned features, so deep models have less natural fit; the paper suggests combining deep learning with traditional mining or graphical models. It implies that method choice should follow the task: use deep models when feature learning and complex spatial–temporal prediction matter, and consider traditional or hybrid methods for pattern/relationship mining.</details>
+3. **What are the five data instance types and four model representations in the survey's framework?**
+   <details><summary>Show Answer</summary>Instances: **point, time series, spatial map, trajectory, ST raster**. Representations: **sequence** (RNN/Seq2Seq), **2D matrix** (CNN), **3D tensor** (3D-CNN or CNN+RNN), and **graph** (GraphCNN/graph recurrent models). The mapping is not one-to-one: trajectories can be sequences or rasterized grids, and spatial maps can be image matrices or graphs.</details>
+
+4. **What two stated advantages of deep learning motivate its use in STDM, and what is the survey's four-stage general pipeline?**
+   <details><summary>Show Answer</summary>Advantages: **automatic hierarchical feature representation learning** from raw/lightly processed ST data and **powerful nonlinear function approximation**. Pipeline: (1) construct ST data instances from raw data; (2) preprocess into sequence/matrix/tensor/graph representations; (3) select or design a matching deep model; (4) solve the STDM task (with optional multi-source fusion).</details>
+
+5. **What share of STDM research is devoted to prediction, and what other tasks does the survey catalog?**
+   <details><summary>Show Answer</summary>**Prediction is the largest studied problem—more than 70% of related papers**—followed by representation learning, classification, estimation/inference, anomaly detection, recommendation, pattern mining, relation mining, and multi-source fusion.</details>
+
+### Part B: Data Usage & Data Quality (Q6–Q10)
+6. **List major data sources and external contextual data used in the applications reviewed by the survey.**
+   <details><summary>Show Answer</summary>Primary: traffic loop detectors and road cameras, GPS/mobile trajectories, on-demand platforms (Uber, Mobike, DiDi, GoGoVan), weather/climate sensors and radar, air-quality stations, crime records (e.g., Los Angeles), traffic-accident tweets (Northern Virginia, New York City), Foursquare/Flickr check-ins, and fMRI/EEG/MEG/fNIRS brain data. External multi-source data: weather, holidays, road networks, POIs, social media, remote sensing, and DTI.</details>
+
+7. **What data-quality problems arise with trajectories, sparse observations, limited labels, and multi-source data, and how does the survey address them?**
+   <details><summary>Show Answer</summary>**Non-uniform/low sampling rates and noisy trajectory points** → Seq2Seq trajectory representations; **sparse ST data** → ST weighted graph plus scalable graph RNN (GSRNN); **few labeled extreme climate events** → semi-supervised spatiotemporal CNN; **limited monitoring stations** → fine-grained estimation/inference at unobserved locations; **heterogeneous multi-modal sources** → raw-level or latent-feature-level fusion.</details>
+
+8. **Why is supervision heterogeneous across STDM tasks in the survey, and why is there no single shared benchmark leaderboard?**
+   <details><summary>Show Answer</summary>Prediction and classification are typically supervised; representation learning (AE/SAE) is unsupervised or semi-supervised; anomaly detection may be supervised or unsupervised; estimation/inference fills unobserved values. Because applications differ in data, representation, and evaluation context, the survey reviews method families by data type and task rather than assembling one universal leaderboard.</details>
+
+9. **Give concrete examples showing the same ST data can have different representations depending on the model or task.**
+   <details><summary>Show Answer</summary>Trajectories can be **sequences** for RNNs or **rasterized grids** for CNNs; spatial maps can be **image-like matrices** for CNNs or **graphs** for GraphCNNs; crime points can be aggregated into **city heat maps** and accident points into **3D tensors**; ST rasters can be matrices or tensors depending on the task.</details>
+
+10. **How does attention help with both modeling and data-quality/interpretability concerns in STDM?**
+    <details><summary>Show Answer</summary>Attention dynamically weights relevant spatial locations and time intervals (e.g., DeepCrime's temporal attention, GeoMAN's multi-level spatial/temporal attention), improving modeling of dynamic relevance and periodicity/local dependencies while partially illuminating which neighborhoods or periods drove a prediction—though full interpretability remains open.</details>
+
+### Part C: Pattern Mined & Method Selection (Q11–Q15)
+11. **Which deep model families does the survey catalog for STDM, and which inductive bias does each provide?**
+    <details><summary>Show Answer</summary>**RBM/DBN** (stochastic feature learning), **CNN** (local spatial patterns in grids/tensors), **RNN/LSTM/GRU** (short/long-term temporal dependencies; LSTM gates address vanishing gradients), **Seq2Seq** (variable-length sequence-to-sequence/multi-step forecasting), **AE/SAE** (unsupervised compact coding), **GraphCNN** (irregular road/sensor/brain topology), **ConvLSTM & hybrid CNN–RNN** (jointly evolving spatial fields), **attention** (dynamic spatial/temporal weighting), and **multi-source fusion** (external context).</details>
+
+12. **When would you choose RNN/LSTM/GRU or Seq2Seq over a standalone CNN, and vice versa?**
+    <details><summary>Show Answer</summary>Use **RNN/LSTM/GRU or Seq2Seq** for temporal sequences and multi-step forecasting where short- and long-term dynamics dominate; use **CNN** for spatial maps/rasters where local spatial correlation dominates and the grid is regular. Pure RNN ignores explicit spatial context and standard RNN has short-term memory due to vanishing gradients (LSTM fixes this); standalone CNN does not model temporal order.</details>
+
+13. **How do GraphCNN, ConvLSTM, and hybrid CNN–RNN each capture joint spatial–temporal structure?**
+    <details><summary>Show Answer</summary>**GraphCNN** propagates messages along a non-Euclidean road/sensor/brain graph and is often paired with an RNN/encoder–decoder for time (e.g., DCRNN with bidirectional random walks and scheduled sampling). **ConvLSTM** embeds convolution inside recurrent transitions to model evolving spatial fields (originally for precipitation nowcasting). **Hybrid CNN–RNN** extracts spatial features with CNN and models their temporal evolution with RNN/LSTM.</details>
+
+14. **What roles do AE/SAE and RBM/DBN play in STDM, and give an application mentioned in the survey.**
+    <details><summary>Show Answer</summary>They are mainly **feature/representation-learning** models: AE/SAE use encoder–bottleneck–decoder reconstruction (SAE adds sparsity) for unsupervised dimensionality reduction and compact coding; RBM is a two-layer fully connected bipartite stochastic network, stacked into DBNs. SDAE was used for precipitation estimation and traffic-accident risk features; learned codes feed downstream classification, clustering, or feature learning.</details>
+
+15. **What is multi-source fusion in STDM, and what are its two integration levels and example sources?**
+    <details><summary>Show Answer</summary>Integrating additional contextual data—weather, holidays, road networks, POIs, social media, remote sensing, AQI, DTI—either at the **raw level** or at the **latent-feature level** (e.g., DMVST-Net, Hetero-ConvLSTM, GeoMAN). It improves modeling when external factors influence traffic, demand, crime, or climate, but requires aligning heterogeneous/multi-modal sources.</details>
+
+### Part D: Baseline Comparison & Research Trends (Q16–Q20)
+16. **Why do traditional statistical STDM and conventional feature-engineered ML remain reasonable baselines, and where do they fail?**
+    <details><summary>Show Answer</summary>They are transparent, interpretable, and usable with smaller labeled datasets and domain knowledge. They fail because of the i.i.d. assumption on highly self-correlated data, hand-engineered features from raw high-volume/high-resolution ST signals, and poor scalability as data volume and resolution grow.</details>
+
+17. **Name representative modern deep ST models from the survey and the data representation each is matched to.**
+    <details><summary>Show Answer</summary>**ST-ResNet** (spatial maps/tensors with residual + temporal/periodicity modeling), **DCRNN/GRNN/GSRNN** (road/sensor graphs with recurrent propagation; GSRNN for sparse ST data), **DeepCrime** (spatial/temporal attention for crime heat maps), **ADAIN** (climate/extreme-event representation adaptation), **DMVST-Net** (spatial-temporal multi-view fusion for demand), **Hetero-ConvLSTM**, **GeoMAN** (multi-level attention + external factors), **ConvLSTM** (sequences of spatial maps).</details>
+
+18. **What is the survey's evolutionary trajectory from classical STDM to modern deep STDM and emerging directions?**
+    <details><summary>Show Answer</summary>Handcrafted statistical/feature-engineered methods (i.i.d. assumptions) → early single-modality deep models (CNN, RNN/LSTM/GRU, Seq2Seq, AE/SAE, RBM/DBN) → joint relational/attention/fusion models (GraphCNN, ConvLSTM, hybrid CNN–RNN, attention, multi-source fusion) → emerging interpretable models, principled representation/model selection, deep pattern & relation mining, multi-modal fusion, and cross-city transfer.</details>
+
+19. **Why have frequent pattern mining and relationship mining received very few deep-learning works compared with prediction?**
+    <details><summary>Show Answer</summary>Deep learning's central advantage is automatic hierarchical **feature learning**, which directly benefits prediction and classification. Frequent pattern and relationship mining do not primarily require learned features (they seek interpretable patterns/relations), so the survey suggests integrating deep models with traditional mining methods or graphical models instead of replacing them.</details>
+
+20. **What are the four major open problems highlighted in the survey's limitations section?**
+    <details><summary>Show Answer</summary>(1) **Interpretable models** (black boxes; explaining spatial neighborhoods and time periods is harder than for images/text, and attention is only partial); (2) **deep-learning model selection** (the same ST data can be time series, maps, or graphs, with little guidance on choosing representation/model); (3) **broader STDM tasks** (pattern/relation mining understudied); (4) **multi-modal ST fusion** (fMRI+DTI, taxi+bike+transit) and cross-city transfer.</details>
+
+### Part E: Applied Scenarios, True/False & Multiple-Choice Mix (Q21–Q25)
+21. **[True / False] The same spatio-temporal dataset always dictates exactly one representation and one deep architecture.**
+    <details><summary>Show Answer</summary>**False** — the survey stresses that representation is not fixed by data type: trajectories can be sequences or rasterized grids, maps can be matrices or graphs, and the same traffic-flow data can be modeled as time series (RNN/DNN/SAE), spatial maps (CNN), or graphs (GraphCNN). This flexibility is precisely why principled model selection is an open challenge.</details>
+
+22. **[True / False] Prediction accounts for more than 70% of the STDM literature reviewed, while deep learning has contributed relatively little to frequent pattern and relationship mining.**
+    <details><summary>Show Answer</summary>**True** — the survey reports prediction as the largest studied problem (>70% of related papers) and notes that frequent pattern mining and relationship mining have very few or no deep-learning works because feature learning is not their main goal.</details>
+
+23. **[MCQ] A city has traffic speed readings from loop detectors on an irregular road network, plus weather and holiday calendars, and wants 30-minute multi-step forecasts. Which architecture best matches the survey's guidance?**
+    - A) Standalone 2D CNN on a flattened detector vector
+    - B) GraphCNN/graph recurrent model (e.g., DCRNN-style bidirectional random walk + encoder–decoder with scheduled sampling) with temporal attention and raw/latent fusion of weather and holiday features
+    - C) Unsupervised RBM only, with no temporal module
+    - D) Frequent-pattern mining on raw speed values without feature learning
+    <details><summary>Show Answer</summary>**Correct: B** — irregular sensor topology calls for a graph (GraphCNN/DCRNN/GRNN), multi-step forecasting calls for an encoder–decoder/recurrent temporal module with scheduled sampling, attention weighs relevant locations/times, and weather/holidays are external contextual sources fused at raw or latent level. A flattens away topology, C lacks temporal prediction, and D targets a different task.</details>
+
+24. **[MCQ] Which representation–model pairing is inconsistent with the survey's framework?**
+    - A) Trajectory → sequence → RNN/Seq2Seq
+    - B) Spatial heat map → 2D matrix → CNN
+    - C) Road sensor network → graph → GraphCNN
+    - D) Irregular road network → fixed regular grid → 2D CNN with no graph information
+    <details><summary>Show Answer</summary>**Correct: D** — a CNN over a regular grid imposes spatial regularity that does not match an irregular road network; the survey recommends a graph representation with GraphCNN/graph recurrent models for such topology (though CNN applies to rasterized/grid-like spatial maps). A, B, and C are valid pairings.</details>
+
+25. **[Applied Design] Design a deep STDM pipeline for citywide crime-risk forecasting from discrete incident reports, noisy taxi trajectories, and weather/POI data, with interpretable outputs required. Ground choices in the survey.**
+    <details><summary>Show Answer</summary>Construct **data instances**: aggregate crime events `(e_i,l_i,t_i)` into city **spatial heat maps** or ST rasters over hourly/daily bins; convert noisy, non-uniform taxi trajectories into a **graph** or rasterized mobility flow features (using Seq2Seq/denoising-style trajectory handling where needed); integrate weather/holidays/POIs as external context. Choose representations—2D/3D **matrices/tensors** for heat maps (ST-ResNet/CNN + residual temporal branches) and a **graph** for road/region topology (GraphCNN/graph attention)—then use a **hybrid CNN–RNN or ConvLSTM with spatial and temporal attention** (DeepCrime-style temporal attention) for multi-step risk forecasting, fusing contextual features at raw or latent level. Train supervised on future incident counts, with semi-supervised/low-label strategies if events are sparse, and evaluate on **chronological** held-out windows to avoid leakage from ST autocorrelation. For interpretability, surface **attention weights over regions and time intervals** (periodicity/local dependency) and joint traditional pattern mining or graphical models to complement black-box prediction. Track risks: non-i.i.d. split leakage, representation/model-selection ambiguity, noisy/low-sampling trajectories, sparse events, multi-modal alignment, and accuracy-vs-interpretability trade-offs.</details>

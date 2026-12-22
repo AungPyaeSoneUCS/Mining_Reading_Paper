@@ -119,12 +119,91 @@ The survey identifies three central challenges. First, **there is no synthesized
 
 The paper also emphasizes **incompatibility and temporal risk**: some fairness criteria cannot hold simultaneously, and satisfying a criterion at one moment can harm a group over time or be distorted by measurement error. Coverage is uneven across domains—for example, subgroup fairness in community detection had received little attention—and datasets such as `ImageNet`, `Open Images`, `IJB-A`, `Adience`, and medical/genomic resources have known representational gaps. Practical open problems include documenting dataset provenance and skew, evaluating dynamic feedback loops, building more representative benchmarks, moving from single-metric audits to multi-dimensional evaluation, and turning fairness principles into deployable methods that preserve utility and respect context.
 
-## 10. Quick Self-Check
-1. **Why can deleting a protected attribute fail to make a model fair?**
-   <details><summary>Show Answer</summary>Other features can act as proxies for the protected attribute. For example, residential zip code can correlate with race and reproduce redlining even when race is not an explicit input. This is indirect discrimination and is one reason “fairness through unawareness” is insufficient.</details>
+## 10. Quick Self-Check (25 Questions)
+### Part A: Subject, Big Picture & Problem Formulation (Q1–Q5)
+1. **How does the survey define fairness, and why is it a property of the socio-technical system rather than only the model?**
+   <details><summary>Show Answer</summary>Fairness is the absence of prejudice or favoritism toward an individual or group based on intrinsic or acquired traits. Bias enters through data collection, model design, deployment, and user reactions that generate future training data, so the survey organizes sources in a **data–algorithm–user feedback loop** and evaluates the whole system.</details>
 
-2. **What is the difference between equal opportunity and equalized odds, and why can overall accuracy hide a fairness problem?**
-   <details><summary>Show Answer</summary>Equal opportunity requires equal true-positive rates across groups; equalized odds additionally requires equal false-positive rates. Overall accuracy can be dominated by the majority group, so a model may look accurate while a subgroup has a much higher false-positive or false-negative rate—as in the COMPAS example cited by the survey.</details>
+2. **What are the three main bias-source stages in the feedback loop, and give one example bias from each.**
+   <details><summary>Show Answer</summary>**Data-to-algorithm:** measurement, omitted-variable, representation, sampling, aggregation, longitudinal, linking, historical, population, self-selection, social, behavioral, temporal, content-production bias. **Algorithm-to-user:** algorithmic bias, user-interaction (presentation/ranking), popularity, emergent, evaluation bias. **User-to-data:** biased outputs shape subsequent user behavior and collected data, closing the loop.</details>
 
-3. **A bank has a trained credit model and cannot retrain it, but notices a large approval gap between two demographic groups. Which mitigation stage fits, and what else must the bank check?**
-   <details><summary>Show Answer</summary>Post-processing fits when the model must be treated as a black box: the bank can adjust scores or decisions using a representative holdout set. It must first check for data-quality problems such as unrepresentative sampling, proxy variables, measurement bias, and historical inequality; choose a defensible fairness definition; verify that the holdout set is valid; and monitor accuracy, subgroup error rates, and temporal effects. Post-processing may satisfy a chosen criterion without fixing upstream bias.</details>
+3. **Why can deleting a protected attribute fail to make a model fair?**
+   <details><summary>Show Answer</summary>Other features act as **proxies** for the protected attribute (e.g., zip code correlating with race, or arrests correlating with policing intensity). This is **indirect discrimination**, which is why “fairness through unawareness” is insufficient.</details>
+
+4. **Why do high-stakes applications (COMPAS, hiring, lending, healthcare, facial recognition) require more than average accuracy?**
+   <details><summary>Show Answer</summary>A model can be accurate overall while producing much higher false-positive or false-negative rates for a subgroup; errors in these settings affect liberty, employment, health, or access to credit and information. Aggregate metrics hide subgroup harm, and biased benchmarks themselves can be unrepresentative.</details>
+
+5. **What are the three levels of fairness definitions in the survey's taxonomy, and why do different definitions conflict?**
+   <details><summary>Show Answer</summary>**Group** (e.g., demographic parity, equalized odds), **subgroup/intersectional**, and **individual** (fairness through awareness, counterfactual fairness) notions. Different stakeholders hold different values, and some criteria are mathematically incompatible—for example, calibration can conflict with balancing positive and negative base rates across groups except in special cases.</details>
+
+### Part B: Data Usage & Data Quality (Q6–Q10)
+6. **What does a typical supervised fairness dataset contain, and what extra input do causal-fairness methods need?**
+   <details><summary>Show Answer</summary>Input features `X`, protected/sensitive attribute `A`, label `Y`, and prediction/score `Ŷ` (with text as word/contextual embeddings, images as pixels, graphs as nodes/edges/attributes). **Causal-fairness methods additionally need a causal graph or structural assumptions** identifying which pathways from `A` to `Ŷ` are permissible.</details>
+
+7. **Name tabular, image, and text datasets from the survey's appendix with their sizes, and explain why they are used.**
+   <details><summary>Show Answer</summary>**Tabular:** UCI Adult (48,842 income records), German Credit (1,000), COMPAS (18,610 crime records), Communities and Crime (1,994), Recidivism in Juvenile Justice (4,753). **Image:** Pilot Parliaments Benchmark (1,270 images), Diversity in Faces (1 million images), LFW, plus biased IJB-A/Adience. **Text:** WinoBias (3,160 sentences), Europarl, imSitu. They expose subgroup disparities and representation gaps in high-stakes or benchmark settings.</details>
+
+8. **Distinguish measurement bias, representation/sampling bias, and aggregation bias, giving the survey's concrete examples.**
+   <details><summary>Show Answer</summary>**Measurement bias:** using a poor proxy such as prior arrests or family arrests for “riskiness” when policing is uneven. **Representation/sampling bias:** geographic skew in ImageNet/Open Images and skin-tone imbalance in IJB-A (**79.6%** light-skinned) and Adience (**86.2%** light-skinned). **Aggregation bias:** Simpson's paradox and the modifiable areal unit problem, where pooled trends differ from or reverse subgroup trends.</details>
+
+9. **What are the survey's five-step audit and mitigation pipeline, and which toolkits support it?**
+   <details><summary>Show Answer</summary>(1) Inspect the system and identify protected groups/harms; (2) trace the bias source in data, algorithm, or user interaction; (3) choose a suitable fairness definition and check conflicts; (4) apply preprocessing, in-processing, or post-processing; (5) evaluate accuracy, fairness, and subgroup outcomes together, including temporal effects. `Aequitas` and IBM's `AI Fairness 360 (AIF360)` support computing metrics and running mitigation algorithms.</details>
+
+10. **How does the survey recommend documenting and evaluating datasets to catch representational gaps?**
+    <details><summary>Show Answer</summary>Use **datasheets / dataset “nutrition” labels** to document provenance and known skews instead of assuming neutrality; test for Simpson's paradox; use causal models for direct/indirect discrimination; and build targeted benchmarks (PPB, DiF, WinoBias) that expose representation gaps. No method guarantees fairness without choosing a definition and auditing multiple subgroup metrics.</details>
+
+### Part C: Pattern Mined & Method Selection (Q11–Q15)
+11. **Define demographic parity, equal opportunity, and equalized odds in terms of `A`, `Y`, and `Ŷ`.**
+    <details><summary>Show Answer</summary>**Demographic parity:** `P(Ŷ=1 | A=a)` is equal across groups. **Equal opportunity:** equal true-positive rates `P(Ŷ=1 | Y=1, A=a)` across groups. **Equalized odds:** equal true-positive *and* false-positive rates, i.e., `Ŷ ⊥ A | Y`.</details>
+
+12. **What are the three mitigation stages, and when is each most appropriate?**
+    <details><summary>Show Answer</summary>**Preprocessing** (reweight, resample, relabel, massage, remove disparate impact) when training data can be modified; **in-processing** (fairness penalties/constraints, regularizers, adversarial objectives, fair representations) when the learning procedure can be redesigned; **post-processing** (adjust scores/labels with a holdout set) when the model is a black box and cannot be retrained.</details>
+
+13. **Define counterfactual fairness and explain how causal graphs go beyond correlation-based fairness.**
+    <details><summary>Show Answer</summary>A prediction is counterfactual-fair if it would be unchanged in the actual world and in a counterfactual world where the individual's protected attribute `A` differed, given the relevant causal context. Causal graphs let auditors distinguish **direct, indirect, and proxy pathways** and block impermissible paths rather than only matching observed correlations; however, causal assumptions are often untestable from observational data.</details>
+
+14. **How do fair representation learning and adversarial debiasing work, and what are their risks?**
+    <details><summary>Show Answer</summary>They encode data into latent representations that remove/minimize sensitive information (using VAEs, disentanglement, MMD, mutual-information, or adversarial predictor-vs-adversary objectives such as FairGAN) while preserving task utility. Risks: discarding task-relevant information, training instability, hidden proxies remaining, and difficulty interpreting what was removed.</details>
+
+15. **What NLP-specific debiasing strategies does the survey review, and where do they apply?**
+    <details><summary>Show Answer</summary>Identifying bias subspaces and **neutralize/equalize** word embeddings, **gender-entity swapping** and balancing gender lists for data augmentation, measuring bias in language models, sentence encoders, coreference resolution, machine translation, and NER, and calibrating structured predictors (e.g., RBA bias amplification in structured prediction). They target stereotypes encoded in language resources but may only hide bias or fail on contextual/intersectional cases.</details>
+
+### Part D: Baseline Comparison & Research Trends (Q16–Q20)
+16. **Why are accuracy-only empirical-risk minimization and fairness through unawareness used as baselines, and where do they fail?**
+    <details><summary>Show Answer</summary>They are transparent, simple, and widely deployed baselines. Accuracy-only learning on historical data reproduces or amplifies historical inequality while hiding subgroup error rates; fairness through unawareness removes `A` but leaves proxy discrimination intact.</details>
+
+17. **Compare preprocessing and post-processing mitigation with respect to data access, model access, and limitations.**
+    <details><summary>Show Answer</summary>**Preprocessing** modifies the training distribution (model-independent, addresses data bias early) but needs sensitive attributes and cannot fix bias introduced later by the algorithm or user feedback. **Post-processing** works on black-box models without retraining using a holdout set, but requires a representative holdout, can alter accuracy, and does not fix upstream data bias.</details>
+
+18. **How does the survey's research trend move from group fairness to modern causal, representation, and NLP fairness, and what trade-offs emerge?**
+    <details><summary>Show Answer</summary>Real-world audits (COMPAS, ads, face recognition) → formal group metrics and stage-specific mitigation (demographic parity, equalized odds, fair regression, Fair PCA) → deep fair representations/adversarial learning, causal/counterfactual fairness, and NLP debiasing → emerging unified definitions, equality-to-equity, subgroup/intersectional and temporal auditing. Trade-offs: incompatible definitions, unverifiable causal assumptions, unstable adversarial training, accuracy–fairness costs, and hidden bias.</details>
+
+19. **What does the "price of fairness" concept capture, and why does the survey caution against single-metric audits?**
+    <details><summary>Show Answer</summary>The "price of fairness" quantifies the utility/accuracy loss incurred to satisfy a fairness criterion. Because definitions can conflict and intersecting subgroups can reveal bias missed by coarse group metrics, the survey calls for multi-dimensional subgroup evaluation over time with an explicitly justified criterion.</details>
+
+20. **What domains and datasets remain understudied or structurally biased according to the survey?**
+    <details><summary>Show Answer</summary>Subgroup fairness in community detection had received little attention; ImageNet, Open Images, IJB-A, Adience, and medical/genomic resources have representational gaps; and evaluation is uneven across graphs, relational domains, and language technologies. The paper calls for representative benchmarks, dataset documentation, temporal/feedback-loop auditing, and broader domain coverage.</details>
+
+### Part E: Applied Scenarios, True/False & Multiple-Choice Mix (Q21–Q25)
+21. **[True / False] Calibration and equalized positive/negative outcomes across groups can always be satisfied simultaneously by a single classifier.**
+    <details><summary>Show Answer</summary>**False** — the survey emphasizes that several fairness definitions are mathematically incompatible; in particular, **calibration (test fairness) can conflict with balancing positive and negative classes** across groups except in special cases (e.g., equal base rates or perfectly accurate prediction).</details>
+
+22. **[True / False] Removing the protected attribute from the feature set guarantees that a model's predictions are independent of that attribute.**
+    <details><summary>Show Answer</summary>**False** — correlated features (zip code, arrests, spending patterns) act as proxies and reproduce **indirect discrimination**; the survey explicitly critiques "fairness through unawareness" on these grounds.</details>
+
+23. **[MCQ] A hiring platform notices that its existing black-box scoring model approves one demographic group at a much lower rate, and engineering cannot retrain the model this quarter. What does the survey suggest as the primary mitigation and what must accompany it?**
+    - A) Delete the protected attribute from inputs and relaunch without further checks
+    - B) Apply post-processing score/label adjustment using a representative holdout set, after auditing data/proxy bias and choosing a defensible fairness criterion, then monitor subgroup outcomes over time
+    - C) Train a deeper neural network on the same historical data to raise overall accuracy
+    - D) Report only aggregate accuracy since fairness definitions are incompatible
+    <details><summary>Show Answer</summary>**Correct: B** — post-processing fits a black-box model that cannot be retrained, using a holdout set. It must be paired with diagnosing upstream data/proxy/historical bias, choosing a fairness definition (e.g., equal opportunity vs. demographic parity), verifying holdout representativeness, and monitoring accuracy, subgroup error types, and temporal feedback effects.</details>
+
+24. **[MCQ] Which bias type best describes a recidivism model using "prior arrests" as a risk feature when policing intensity differs by neighborhood?**
+    - A) Aggregation bias (Simpson's paradox)
+    - B) Longitudinal data fallacy
+    - C) Measurement bias (poor proxy for the construct of "riskiness")
+    - D) Linking bias (network links misrepresenting behavior)
+    <details><summary>Show Answer</summary>**Correct: C** — the survey's example of measurement bias is using prior arrests or family arrests as a proxy for "riskiness" when policing is uneven. Aggregation bias concerns pooled vs. subgroup trends, longitudinal fallacy concerns cross-sectional vs. cohort change, and linking bias concerns network-link interpretation.</details>
+
+25. **[Applied Design] Design a fairness audit and mitigation plan for a web lending platform that uses tabular applicant data plus text loan explanations and a feedback loop from past approvals. Ground each step in the survey.**
+    <details><summary>Show Answer</summary>**(1) Audit scope:** name protected attributes (per Fair Housing/ECOA), decision, and harms; document the dataset with datasheets/nutrition labels and check UCI Adult/German Credit-style known skews. **(2) Trace bias sources:** measurement proxies (zip code, employment history), representation/sampling gaps, historical lending inequality, aggregation/Simpson's paradox, and algorithm-to-user feedback where past approvals shape who applies and what labels accrue; also audit text embeddings/explanations for stereotype encoding. **(3) Choose criteria:** select multiple compatible metrics—e.g., equal opportunity (equal TPR), equalized odds (TPR+FPR), demographic parity, calibration, and intersectional subgroup checks—explicitly acknowledging incompatibilities and the "price of fairness." **(4) Mitigate:** preprocessing (reweight/resample/massage/disparate-impact removal) for data skews; in-processing (fairness constraints/regularizers, adversarial fair representations, or causal/path-specific blocking if a causal graph is justified) for the model; and NLP debiasing (embedding neutralization/equalization, gender/entity swap augmentation, calibrated structured predictors) for text; post-processing only if a legacy model is frozen. **(5) Evaluate and monitor:** use Aequitas/AIF360 for multi-metric subgroup reports, include accuracy and error-type breakdowns, validate causal assumptions, and monitor temporal drift and feedback loops with equity (not just equality) in mind.</details>

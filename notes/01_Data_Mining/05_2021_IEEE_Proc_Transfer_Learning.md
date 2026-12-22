@@ -114,12 +114,91 @@ The survey’s conclusion identifies four major directions: applying transfer le
 
 Scope limitations are explicit: the survey concentrates on homogeneous transfer learning and does not cover reinforcement transfer, lifelong transfer, or online transfer in depth; relational-based transfer is also not a focus. Its experimental comparison uses default or recommended parameters from original papers, which the authors note may be unsuitable for the selected datasets—for example, GFK, originally designed for object recognition, performed poorly when applied to text classification. This is itself evidence that **model selection and fair baseline choice** are unresolved challenges. Multi-source and heterogeneous settings, class imbalance, noisy source knowledge, and domain-specific feature spaces remain difficult, and strong transfer performance on one dataset does not guarantee robustness across domains.
 
-## 10. Quick Self-Check
-1. **Why does pooling source and target data not count as a reliable transfer method?**
-   <details><summary>Show Answer</summary>Pooling ignores distribution mismatch. If `P_S(X)` and `P_T(X)` differ, or if a feature’s meaning or relationship with the label changes across domains, the combined training set can be dominated by irrelevant source examples and produce covariate shift or context-feature bias. Transfer methods instead reweight, align, or adapt source knowledge while accounting for those differences.</details>
+## 10. Quick Self-Check (25 Questions)
+### Part A: Subject, Big Picture & Problem Formulation (Q1–Q5)
+1. **Formally define a domain `D` and a task `T` in transfer learning, and explain why the distinction matters.**
+   <details><summary>Show Answer</summary>`D = {X, P(X)}` is a feature space plus a marginal distribution; `T = {Y, f}` is a label space plus a decision function. Separating them clarifies whether source and target differ in distribution only (homogeneous) or also in feature/label spaces (heterogeneous), which determines what can be transferred and how.</details>
 
-2. **When would instance weighting be preferred to adversarial deep adaptation? Why?**
-   <details><summary>Show Answer</summary>Instance weighting is attractive when the domains share useful features, differ mainly in marginal distribution, and the task is low- to moderate-dimensional, such as text classification with limited target data. It preserves the original features, can wrap around a standard classifier, and is cheaper and more interpretable than deep adversarial training. Adversarial adaptation is more suitable for complex high-dimensional image features, but it needs more data/compute and is sensitive to training instability.</details>
+2. **Distinguish homogeneous vs. heterogeneous transfer and inductive vs. transductive vs. unsupervised transfer.**
+   <details><summary>Show Answer</summary>**Homogeneous**: same feature and label spaces (distributions may differ). **Heterogeneous**: different feature spaces and/or label spaces, requiring feature or label-space adaptation. By target labels: **inductive** (some target labels available), **transductive** (only source labels, target unlabeled), **unsupervised** (neither domain has labels assumed).</details>
 
-3. **What is negative transfer, and how could the survey’s experiments reveal it?**
-   <details><summary>Show Answer</summary>Negative transfer occurs when source knowledge makes the target learner worse than training on target data alone. The experiments reveal it when a transfer method falls below the source-only or target-only baseline on a task, or varies sharply across domain pairs—for example, methods with low average accuracy or unstable performance on certain Amazon, Reuters, or Office-31 tasks. It shows why source relevance and model selection must be checked rather than assumed.</details>
+3. **Why does pooling source and target data not count as a reliable transfer method?**
+   <details><summary>Show Answer</summary>Pooling ignores distribution mismatch. If `P_S(X) ≠ P_T(X)` (covariate shift), if a feature's meaning changes across domains (context-feature bias), or if feature/label spaces differ, the combined training set is dominated by irrelevant source examples. Transfer methods explicitly reweight, align, or adapt source knowledge to correct these differences.</details>
+
+4. **What is negative transfer, and how can the survey's experiments reveal it?**
+   <details><summary>Show Answer</summary>Negative transfer occurs when source knowledge makes the target learner **worse than training on target data alone**. In the survey's experiments it appears when a transfer method falls below the source-only/target-only baselines on a domain pair or varies sharply across tasks, demonstrating that source relevance and model selection must be verified rather than assumed.</details>
+
+5. **How is transfer learning related to but distinct from multi-task learning and semi-supervised learning?**
+   <details><summary>Show Answer</summary>Transfer learning improves a **target** learner using knowledge from a related **source** domain/task. Multi-task learning learns several related tasks jointly (often with shared representations and no single privileged target), while semi-supervised learning reduces labels using unlabeled data from the **same** target distribution—which may itself be hard to collect in transfer settings.</details>
+
+### Part B: Data Usage & Data Quality (Q6–Q10)
+6. **Describe the three public datasets used in the survey's comparative experiments, with sizes and transfer tasks.**
+   <details><summary>Show Answer</summary>**Office-31** (object recognition): Amazon/Webcam/DSLR with 2,817/498/795 images, 800 attributes, six ordered transfer tasks (4,110 images total). **Reuters-21578** (text categorization): top categories Orgs/People/Places forming three binary tasks, 6,570 instances, 4,772 attributes. **Amazon Reviews** (multi-domain sentiment): Books/Kitchen/Electronics/DVDs, 12 ordered domain pairs, 27,677 instances, 5,000 word features.</details>
+
+7. **What is the experimental label protocol, base classifier, deep backbone, and evaluation metric?**
+   <details><summary>Show Answer</summary>Source instances are labeled; target instances are **unlabeled for all evaluated algorithms except TrAdaBoost**, which uses target labels. Shallow methods needing a base classifier use a **linear-kernel SVM**; deep Office-31 models use **ResNet-50**, compared with an AlexNet pretrained on ImageNet then trained on target. Accuracy on the target test set is the metric, averaged over three runs.</details>
+
+8. **What distribution-mismatch and data-quality issues make naive source reuse unreliable?**
+   <details><summary>Show Answer</summary>Marginal shift `P_S(X) ≠ P_T(X)`, conditional/context-feature bias `P_S(Y|X) ≠ P_T(Y|X)`, heterogeneous feature/label spaces, target **label scarcity** and sparsity (sparse user–item interactions/cold starts in recommender systems, few gene–phenotype associations in bioinformatics), high-dimensional sparse text, class imbalance (addressed by coefficient/weighted-MMD variants), noisy source knowledge, misleading domain similarity, and cross-organization privacy.</details>
+
+9. **Which distribution-difference metrics does the survey list, and how do data-based methods use them?**
+   <details><summary>Show Answer</summary>**MMD, KL divergence, Jensen–Shannon divergence, Bregman divergence, HSIC, Wasserstein distance**, and central-moment discrepancy. They are used to estimate transferability and to drive importance weighting (KMM, KLIEP) or feature-alignment/discrepancy-minimization objectives (TCA, JDA, DAN, DCORAL).</details>
+
+10. **How do denoising autoencoders improve robustness in transfer, and what is `mSLDA`?**
+    <details><summary>Show Answer</summary>**SDA** corrupts inputs with masking or Gaussian noise and trains the autoencoder to reconstruct the clean input, learning robust representations; `mSLDA` **marginalizes the corruption** for efficiency instead of explicitly corrupting samples. These are feature-encoding/deep non-adversarial transfer methods.</details>
+
+### Part C: Pattern Mined & Method Selection (Q11–Q15)
+11. **What are the two complementary perspectives of the survey's transfer-method taxonomy, and list the main subfamilies of each.**
+    <details><summary>Show Answer</summary>**Data-based:** instance weighting (KMM, KLIEP, TrAdaBoost, MsTrAdaBoost, TaskTrAdaBoost) and feature transformation (distribution-difference metrics; augmentation FAM/HFA; mapping TCA/JDA/GFK; clustering CoCC/STC/TPLSA/CD-PLSA/HIDC; selection SCL; encoding SDA/mSLDA; alignment CORAL/SFA/spectral). **Model-based:** model control (DAM/CRF/Fast-DAM/Univer-DAM), parameter control (sharing: fine-tuning, MTrick, TriTL; restriction: SMKL, MMKL), model ensembles (TaskTrAdaBoost, LWE, ENCHOR), and deep adaptation (SDA, mSLDA, TLDA, DAN, DCORAL; adversarial DANN, CDAN, MRAN, JAN, CAN).</details>
+
+12. **When is instance weighting preferred over feature transformation or deep adaptation?**
+    <details><summary>Show Answer</summary>When source and target share meaningful features and differ mainly in **marginal distribution** (covariate shift with stable conditional structure). It preserves the original feature space, wraps around standard learners, and is cheap and interpretable—ideal for moderate-dimensional text with limited target labels. Feature transformation is better when raw features are not directly comparable or latent concepts/pivot features bridge domains; deep/adversarial adaptation suits complex high-dimensional image features with sufficient compute.</details>
+
+13. **How do feature augmentation, mapping, clustering, selection, and alignment reduce domain discrepancy?**
+    <details><summary>Show Answer</summary>**Augmentation** (FAM, HFA) adds domain-indicator or shared/pivot features to an augmented space; **mapping** (TCA, JDA, GFK) learns shared subspaces or aligns principal angles; **clustering** (CoCC, HIDC, CD-PLSA) discovers shared latent concepts/topics; **selection** (SCL) picks stable **pivot features**; **alignment** (CORAL, SFA) matches feature statistics/covariance or slow/spectral structure between domains.</details>
+
+14. **Contrast parameter sharing with parameter restriction, and explain what model ensembles contribute.**
+    <details><summary>Show Answer</summary>**Parameter sharing** reuses/fixes source parameters (e.g., fine-tuning, MTrick, TriTL), natural when early/deep layers encode general features. **Parameter restriction** keeps target parameters **close to** (not identical to) source parameters as a regularizer/prior (SMKL, MMKL), useful with few target labels. **Model ensembles** (TaskTrAdaBoost, LWE, ENCHOR) combine multiple source learners with locally/adaptively weighted predictions without forcing all domains into one distribution.</details>
+
+15. **How does adversarial deep adaptation (DANN and variants) learn domain-invariant features?**
+    <details><summary>Show Answer</summary>A **feature extractor** competes against a **domain discriminator** (via a gradient-reversal-style objective) while a label predictor preserves task discrimination, so representations become indistinguishable across domains yet predictive. Variants add conditional alignment (CDAN), multi-representation adaptation (MRAN), joint adaptation (JAN), or collaborative adaptation (CAN); they are powerful but sensitive to architecture and training stability.</details>
+
+### Part D: Baseline Comparison & Research Trends (Q16–Q20)
+16. **What were the source-only/target-only baseline accuracies in the survey's tables, and why are such baselines essential?**
+    <details><summary>Show Answer</summary>Average baseline accuracies: **0.7449 (Amazon)**, **0.6192 (Reuters)**, and **0.701 (Office-31)** (AlexNet pretrained on ImageNet then trained on target). They are essential sanity checks to confirm transfer actually helps and to expose negative transfer on specific domain pairs.</details>
+
+17. **Cite reported gains from shallow feature-based transfer on Amazon and Reuters, and from deep adaptation on Office-31.**
+    <details><summary>Show Answer</summary>**Amazon** (baseline 0.7449): HIDC **0.8338**, SCL **0.8206**, SFA **0.8190**. **Reuters** (baseline 0.6192): HIDC **0.7673**, CoCC **0.7537**. **Office-31** (AlexNet baseline 0.701): **CAN 0.906**, CDAN 0.865, MRAN 0.856, JAN 0.843, DAN/DANN 0.828, DCORAL 0.816.</details>
+
+18. **What does the poor performance of some methods under default hyperparameters (e.g., GFK on text) teach about model selection?**
+    <details><summary>Show Answer</summary>Default or original-paper parameters may be unsuitable for a new dataset—GFK was designed for object recognition and performed poorly on text classification. Model selection and fair baseline choice are themselves hard, unresolved problems; no single transfer family dominates every domain pair, and performance varies sharply across the 12 Amazon, 3 Reuters, and 6 Office-31 tasks.</details>
+
+19. **Describe the survey's evolutionary trajectory from shallow data-based methods to adversarial deep adaptation and emerging directions.**
+    <details><summary>Show Answer</summary>Shallow instance weighting/feature alignment/subspace methods (KMM, TrAdaBoost, FAM, TCA, JDA, SCL, HIDC) → deep non-adversarial autoencoders and discrepancy minimization (SDA, mSLDA, DAN, DCORAL) → adversarial invariance (DANN, CDAN, MRAN, JAN, CAN) → emerging multi-source/heterogeneous, privacy-preserving, negative-transfer-aware, interpretable, theoretically grounded, lifelong/online/reinforcement transfer.</details>
+
+20. **What scope limitations does the survey explicitly state, and what practical privacy problem does it raise?**
+    <details><summary>Show Answer</summary>It focuses mainly on **homogeneous transfer** and does not cover reinforcement transfer, lifelong transfer, online transfer, or relational-based transfer in depth. Practically, it asks how knowledge can be transferred when source data belong to another company or organization **while protecting user privacy**, alongside transferability measurement, interpretability, and theory.</details>
+
+### Part E: Applied Scenarios, True/False & Multiple-Choice Mix (Q21–Q25)
+21. **[True / False] Because two domains look semantically similar, transferring a source model can never make the target learner worse than training on target data alone.**
+    <details><summary>Show Answer</summary>**False** — similarity can be misleading and cause **negative transfer**; the survey treats it as a first-class risk and stresses transferability measurement, careful model selection, and comparison with source-only/target-only baselines.</details>
+
+22. **[True / False] TrAdaBoost is the one algorithm in the survey's comparative experiments that uses target labels, whereas the other evaluated algorithms treat target instances as unlabeled.**
+    <details><summary>Show Answer</summary>**True** — the survey states that target instances are unlabeled for all evaluated algorithms except `TrAdaBoost`, which uses target labels to down-weight misleading source examples.</details>
+
+23. **[MCQ] A text classifier must move from Books reviews to Kitchen reviews with 5,000 word features and very few labeled target reviews, using a linear SVM. Which family does the survey's evidence most strongly support?**
+    - A) ImageNet-pretrained ResNet-50 with adversarial domain discriminator
+    - B) Shallow data-based transfer: instance weighting (KMM/KLIEP) or feature transformation/concept clustering (HIDC, SCL, SFA) around the linear SVM
+    - C) Pure parameter freezing of all deep layers without any distribution alignment
+    - D) Pool Books and Kitchen data equally and train one SVM with no reweighting
+    <details><summary>Show Answer</summary>**Correct: B** — on the Amazon Reviews text benchmark, shallow feature/concept methods HIDC (0.8338), SCL (0.8206), and SFA (0.8190) strongly beat the 0.7449 baseline while remaining data-efficient and compatible with a linear SVM. Deep adversarial image adaptation is unnecessary/costly here, and naive pooling ignores covariate shift.</details>
+
+24. **[MCQ] Which statement correctly distinguishes covariate shift from context-feature bias?**
+    - A) Covariate shift is `P_S(Y|X) ≠ P_T(Y|X)`; context-feature bias is `P_S(X) ≠ P_T(X)`
+    - B) Covariate shift is marginal `P_S(X) ≠ P_T(X)` with transferable conditional structure; context-feature bias is when a feature's meaning or tendency differs across domains
+    - C) Both refer only to different label spaces
+    - D) Context-feature bias is solved solely by dropping all protected attributes
+    <details><summary>Show Answer</summary>**Correct: B** — covariate shift changes `P(X)` while the conditional relationship is assumed stable (enabling importance weighting `P_T(x)/P_S(x)`); context-feature bias means a feature carries different meaning/tendency across domains, which requires feature/conditional adaptation.</details>
+
+25. **[Applied Design] Design a transfer-learning solution for detecting fraudulent transactions in a new country using a labeled fraud model from another country, with few local labels, different feature schemas, and strict privacy rules. Ground choices in the survey.**
+    <details><summary>Show Answer</summary>First define source/target domains and tasks (`D={X,P(X)}`, `T={Y,f}`) and diagnose whether shift is marginal, conditional, or **heterogeneous** (different schemas/feature meanings). Measure transferability with MMD/JS/Wasserstein and check **negative transfer** against a local-only baseline. Prefer **privacy-preserving model-based transfer** over pooling raw cross-border data: reuse/share selected parameters or fine-tune (with parameter restriction toward source weights) and/or transfer ensemble weights locally, combined with **feature alignment/mapping** (TCA/JDA/CORAL/SFA) or pivot-feature selection (SCL) to bridge schema differences; if unlabeled local data exist, use **instance weighting (KMM/KLIEP)** or **deep/adversarial adaptation (DAN/DANN/CDAN)** to learn domain-invariant features without moving raw records. Address class imbalance with weighted discrepancies or coefficient regularization, validate with local labels when available, and report per-domain-pair gains versus source-only and target-only baselines. Track negative-transfer risk, privacy compliance, interpretability of transferred features, and default-hyperparameter pitfalls (as seen with GFK on text).</details>
