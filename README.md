@@ -1,17 +1,17 @@
 <div align="center">
 
-  <img src="https://capsule-render.vercel.app/api?type=waving&amp;color=0:0b1120,45:064e3b,100:10b981&amp;height=230&amp;section=header&amp;text=Data%20%26%20Web%20Mining%20Research&amp;fontSize=40&amp;fontColor=ffffff&amp;animation=fadeIn&amp;fontAlignY=36&amp;desc=20%20IEEE%20%26%20ACM%20Papers%20(2020-2024)%20%7C%20PDFs%20%2B%20Deep%20Notes%20%2B%20500%20Self-Check%20Questions&amp;descAlignY=64&amp;descSize=15" width="100%" />
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0b1120,45:064e3b,100:10b981&height=230&section=header&text=Data%20%26%20Web%20Mining%20Research&fontSize=40&fontColor=ffffff&animation=fadeIn&fontAlignY=36&desc=20%20IEEE%20%26%20ACM%20Papers%20(2020-2024)%20%7C%20PDFs%20%2B%20Deep%20Notes%20%2B%20500%20Self-Check%20Questions&descAlignY=64&descSize=15" width="100%" />
 
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&amp;weight=600&amp;size=18&amp;pause=1000&amp;color=34D399&amp;center=true&amp;vCenter=true&amp;width=960&amp;lines=20+Curated+IEEE+%26+ACM+Research+Papers+(2020-2024);Subject+%E2%86%92+Data+Quality+%E2%86%92+Pattern+%E2%86%92+Method+%E2%86%92+Trends+%E2%86%92+Baselines;Deep+Paper-Grounded+Notes+%2B+500+Collapsible+Self-Check+Answers;Data+Mining+%2B+Web+Mining+%7C+Theory+%E2%86%92+Practice" alt="Animated Typing SVG" />
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=18&pause=1000&color=34D399&center=true&vCenter=true&width=960&lines=20+Curated+IEEE+%26+ACM+Research+Papers+(2020-2024);Subject+%E2%86%92+Data+Quality+%E2%86%92+Pattern+%E2%86%92+Method+%E2%86%92+Trends+%E2%86%92+Baselines;Deep+Paper-Grounded+Notes+%2B+500+Collapsible+Self-Check+Answers;Data+Mining+%2B+Web+Mining+%7C+Theory+%E2%86%92+Practice" alt="Animated Typing SVG" />
 
   <br/>
 
-  <img src="https://img.shields.io/badge/Total%20Papers-20-10b981?style=for-the-badge&amp;logo=semanticscholar&amp;logoColor=white" alt="Total Papers" />
-  <img src="https://img.shields.io/badge/Data%20Mining-10%20Papers-065f46?style=for-the-badge&amp;logo=databricks&amp;logoColor=white" alt="Data Mining" />
-  <img src="https://img.shields.io/badge/Web%20Mining-10%20Papers-0f766e?style=for-the-badge&amp;logo=googlechrome&amp;logoColor=white" alt="Web Mining" />
-  <img src="https://img.shields.io/badge/Self--Check%20Bank-500%20Questions-1d4ed8?style=for-the-badge&amp;logo=checkmarx&amp;logoColor=white" alt="Self-Check Bank" />
-  <img src="https://img.shields.io/badge/Publishers-IEEE%20%26%20ACM-b91c1c?style=for-the-badge&amp;logo=ieee&amp;logoColor=white" alt="Publishers" />
-  <img src="https://img.shields.io/badge/Years-2020--2024-7c3aed?style=for-the-badge&amp;logo=calendar&amp;logoColor=white" alt="Years" />
+  <img src="https://img.shields.io/badge/Total%20Papers-20-10b981?style=for-the-badge&logo=semanticscholar&logoColor=white" alt="Total Papers" />
+  <img src="https://img.shields.io/badge/Data%20Mining-10%20Papers-065f46?style=for-the-badge&logo=databricks&logoColor=white" alt="Data Mining" />
+  <img src="https://img.shields.io/badge/Web%20Mining-10%20Papers-0f766e?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Web Mining" />
+  <img src="https://img.shields.io/badge/Self--Check%20Bank-500%20Questions-1d4ed8?style=for-the-badge&logo=checkmarx&logoColor=white" alt="Self-Check Bank" />
+  <img src="https://img.shields.io/badge/Publishers-IEEE%20%26%20ACM-b91c1c?style=for-the-badge&logo=ieee&logoColor=white" alt="Publishers" />
+  <img src="https://img.shields.io/badge/Years-2020--2024-7c3aed?style=for-the-badge&logo=calendar&logoColor=white" alt="Years" />
 
   <br/>
   <sub>✨ A structured, fully interconnected study workspace — every PDF has a matching 10-section note and 25 answer-reveal questions.</sub>
@@ -229,9 +229,9 @@ python verify_repo.py
 It validates 20 non-empty PDFs, 20 matching notes with all 10 required sections and 25 `<details>` answers each, all relative links in notes and this README, `.gitignore` safety, and large-file warnings.
 
 <div align="center">
-  <img src="https://img.shields.io/badge/Status-20%2F20%20Complete-10b981?style=flat-square&amp;logo=checkmarx&amp;logoColor=white" alt="Complete" />
-  <img src="https://img.shields.io/badge/Notes-10%20Sections%20Each-065f46?style=flat-square&amp;logo=markdown&amp;logoColor=white" alt="10 Sections" />
-  <img src="https://img.shields.io/badge/Questions-500%20Grounded-1d4ed8?style=flat-square&amp;logo=quiz&amp;logoColor=white" alt="500 Questions" />
+  <img src="https://img.shields.io/badge/Status-20%2F20%20Complete-10b981?style=flat-square&logo=checkmarx&logoColor=white" alt="Complete" />
+  <img src="https://img.shields.io/badge/Notes-10%20Sections%20Each-065f46?style=flat-square&logo=markdown&logoColor=white" alt="10 Sections" />
+  <img src="https://img.shields.io/badge/Questions-500%20Grounded-1d4ed8?style=flat-square&logo=quiz&logoColor=white" alt="500 Questions" />
 </div>
 
-<img src="https://capsule-render.vercel.app/api?type=waving&amp;color=0:10b981,50:065f46,100:0b1120&amp;height=130&amp;section=footer&amp;text=Keep%20Mining%20Insights&amp;fontColor=ffffff&amp;fontSize=22&amp;animation=fadeIn" width="100%" />
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:10b981,50:065f46,100:0b1120&height=130&section=footer&text=Keep%20Mining%20Insights&fontColor=ffffff&fontSize=22&animation=fadeIn" width="100%" />
