@@ -1,6 +1,6 @@
 <div align="center">
 
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0b1120,45:064e3b,100:10b981&height=230&section=header&text=Data%20%26%20Web%20Mining%20Research&fontSize=40&fontColor=ffffff&animation=fadeIn&fontAlignY=36&desc=20%20IEEE%20%26%20ACM%20Papers%20(2020-2024)%20%7C%20PDFs%20%2B%20Deep%20Notes%20%2B%20500%20Self-Check%20Questions&descAlignY=64&descSize=15" width="100%" />
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0b1120,45:064e3b,100:10b981&height=230&section=header&text=Data%20and%20Web%20Mining%20Research&fontSize=40&fontColor=ffffff&animation=fadeIn&fontAlignY=36&desc=20%20IEEE%20and%20ACM%20Papers%20(2020-2024)%20%7C%20PDFs%20%2B%20Deep%20Notes%20%2B%20500%20Self-Check%20Questions&descAlignY=64&descSize=15" width="100%" />
 
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=18&pause=1000&color=34D399&center=true&vCenter=true&width=960&lines=20+Curated+IEEE+%26+ACM+Research+Papers+(2020-2024);Subject+%E2%86%92+Data+Quality+%E2%86%92+Pattern+%E2%86%92+Method+%E2%86%92+Trends+%E2%86%92+Baselines;Deep+Paper-Grounded+Notes+%2B+500+Collapsible+Self-Check+Answers;Data+Mining+%2B+Web+Mining+%7C+Theory+%E2%86%92+Practice" alt="Animated Typing SVG" />
 
